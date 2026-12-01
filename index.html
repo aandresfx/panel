@@ -3,24 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Radar MT5 - Mercados Evolutivos</title>
+    <title>Radar MT5</title>
     <style>
         :root {
-            --bg-main: #1a202c;
-            --bg-card: #2d3748;
-            --text-main: #f7fafc;
-            --text-muted: #a0aec0;
-            --border: #4a5568;
-            --green: #00c896;
-            --red: #e53e3e;
-            --blue: #3182ce;
-            --hover: rgba(255, 255, 255, 0.05);
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --green: #22c55e;
+            --red: #ef4444;
+            --blue: #3b82f6;
         }
 
         body {
             background-color: var(--bg-main);
             color: var(--text-main);
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            font-family: 'Segoe UI', system-ui, sans-serif;
             margin: 0;
             padding: 20px;
             display: flex;
@@ -31,14 +30,14 @@
 
         .header-container {
             width: 100%;
-            max-width: 800px;
+            max-width: 700px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             margin-bottom: 20px;
         }
 
-        h2 { margin: 0; font-size: 18px; letter-spacing: 1px; }
+        h2 { margin: 0; font-size: 18px; letter-spacing: 1px; color: #fff; }
 
         .btn-pip {
             background-color: var(--blue);
@@ -48,36 +47,32 @@
             border-radius: 6px;
             cursor: pointer;
             font-weight: bold;
+            font-size: 12px;
             transition: 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 8px;
         }
-        .btn-pip:hover { background-color: #2b6cb0; }
+        .btn-pip:hover { background-color: #2563eb; }
 
-        /* Contenedor principal del panel */
         .panel {
             background-color: var(--bg-card);
-            border-radius: 10px;
-            overflow: hidden;
+            border-radius: 12px;
             width: 100%;
-            max-width: 800px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            max-width: 700px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
             border: 1px solid var(--border);
+            overflow: hidden;
         }
 
         .panel-header {
-            background-color: #1a202c;
+            background-color: #0f172a;
             padding: 12px 20px;
             font-weight: bold;
-            font-size: 14px;
+            font-size: 13px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
             border-bottom: 1px solid var(--border);
+            color: var(--text-muted);
         }
 
-        /* Lista de cuentas */
         .accounts-list {
             padding: 10px;
             display: flex;
@@ -85,20 +80,18 @@
             gap: 8px;
         }
 
+        /* DISEÑO DE LA FILA (Igual a tu imagen) */
         .account-row {
             display: flex;
             align-items: center;
             gap: 12px;
             padding: 10px 15px;
-            background-color: var(--bg-main);
+            background-color: #0f172a;
             border: 1px solid var(--border);
             border-radius: 8px;
-            font-size: 12px;
-            transition: transform 0.1s;
+            border-left: 4px solid var(--border); /* Color dinámico según P/L */
         }
-        .account-row:hover { background-color: #232d3f; }
 
-        /* Elementos de la fila */
         .avatar {
             width: 32px;
             height: 32px;
@@ -114,22 +107,29 @@
         }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-        .acc-info { display: flex; flex-direction: column; min-width: 120px; }
-        .acc-alias { font-weight: bold; font-size: 14px; display: flex; align-items: center; gap: 5px;}
-        .acc-status { font-size: 10px; color: var(--text-muted); }
+        /* Cajita verde/azul del nombre */
+        .name-badge {
+            background-color: var(--green);
+            color: #000;
+            font-weight: 800;
+            font-size: 13px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .balance { color: var(--text-muted); font-weight: 600; font-size: 13px; min-width: 90px; }
         
-        .acc-balance { font-weight: bold; color: var(--text-muted); min-width: 90px; }
+        .pl { font-weight: 800; font-size: 14px; margin-left: auto; }
+        .pl.verde { color: var(--green); }
+        .pl.rojo { color: var(--red); }
         
-        .acc-pl { font-weight: bold; min-width: 80px; font-size: 14px; }
-        .verde { color: var(--green); }
-        .rojo { color: var(--red); }
-        
-        .acc-sl-tp { display: flex; gap: 10px; min-width: 120px; font-size: 11px; }
+        .sl-tp { display: flex; gap: 10px; font-size: 11px; color: var(--text-muted); margin-left: 20px;}
         .val-sl { color: var(--red); font-weight: bold; }
         .val-tp { color: var(--green); font-weight: bold; }
 
         .btn-edit {
-            margin-left: auto;
             background: transparent;
             border: 1px solid var(--border);
             color: var(--text-muted);
@@ -137,16 +137,16 @@
             cursor: pointer;
             padding: 4px 8px;
             font-size: 11px;
-            transition: 0.2s;
+            margin-left: 10px;
         }
         .btn-edit:hover { background: var(--border); color: white; }
 
-        /* Modal de edición */
+        /* Modal */
         .modal {
             display: none;
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7);
+            background: rgba(0,0,0,0.8);
             justify-content: center;
             align-items: center;
             z-index: 1000;
@@ -172,8 +172,8 @@
         .btn-save { background: var(--green); color: #000; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
         .btn-cancel { background: var(--red); color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
 
-        /* Estilos específicos para cuando está en ventana flotante PiP */
-        body.pip-mode { padding: 0; }
+        /* Estilos para ventana flotante PiP */
+        body.pip-mode { padding: 0; background-color: #0f172a; }
         body.pip-mode .header-container { display: none; }
         body.pip-mode .panel { max-width: 100%; border-radius: 0; border: none; box-shadow: none; height: 100vh; display: flex; flex-direction: column;}
         body.pip-mode .accounts-list { overflow-y: auto; flex-grow: 1; }
@@ -188,25 +188,25 @@
 
     <div class="panel" id="mainPanel">
         <div class="panel-header">
-            <span>CONECTADOS A FIREBASE</span>
-            <span id="connection-status" style="font-size: 10px; color: var(--text-muted);">Esperando datos...</span>
+            <span>CONECTADOS</span>
+            <span id="connection-status" style="color: var(--red);">Esperando...</span>
         </div>
         
         <div class="accounts-list" id="accountsList">
-            <!-- Aquí se inyectan las cuentas -->
+            <!-- Inyección de cuentas -->
         </div>
     </div>
 
-    <!-- Modal de Edición -->
+    <!-- Modal Editar -->
     <div class="modal" id="editModal">
         <div class="modal-content">
-            <h3 style="margin:0; font-size:14px;">Vincular Cuenta: <span id="modal-alias" style="color:var(--blue);"></span></h3>
+            <h3 style="margin:0; font-size:14px; color:var(--blue);">Editar: <span id="modal-alias"></span></h3>
             
-            <label style="font-size:11px; color:var(--text-muted);">Nombre Personalizado:</label>
-            <input type="text" id="input-custom-name" placeholder="Ej: Cuenta FTMO Fase 1">
+            <label style="font-size:11px; color:var(--text-muted);">Nombre a mostrar:</label>
+            <input type="text" id="input-custom-name" placeholder="Ej: Moneta">
 
-            <label style="font-size:11px; color:var(--text-muted);">URL de la Imagen (Avatar):</label>
-            <input type="text" id="input-avatar-url" placeholder="https://ejemplo.com/foto.jpg">
+            <label style="font-size:11px; color:var(--text-muted);">URL del Avatar (Foto):</label>
+            <input type="text" id="input-avatar-url" placeholder="https://...">
 
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
@@ -216,22 +216,13 @@
     </div>
 
     <script>
-        // --- CONFIGURACIÓN ---
         const FIREBASE_URL = "https://c3mercadosevolutivos-default-rtdb.firebaseio.com/cuentas.json";
-        
-        // Variable para saber qué cuenta estamos editando actualmente
         let editingAlias = "";
 
-        // --- BASE DE DATOS LOCAL (Para guardar nombres y avatares) ---
-        // Guardamos los datos visuales en el navegador del usuario para no ensuciar Firebase.
-        function getCustomizations() {
-            return JSON.parse(localStorage.getItem('mt5_customizations')) || {};
-        }
-        function saveCustomizations(data) {
-            localStorage.setItem('mt5_customizations', JSON.stringify(data));
-        }
+        // Guardar configuración visual en el navegador
+        function getCustomizations() { return JSON.parse(localStorage.getItem('mt5_customizations')) || {}; }
+        function saveCustomizations(data) { localStorage.setItem('mt5_customizations', JSON.stringify(data)); }
 
-        // --- OBTENER DATOS DE FIREBASE ---
         async function fetchMT5Data() {
             const statusEl = document.getElementById('connection-status');
             const listEl = document.getElementById('accountsList');
@@ -242,64 +233,53 @@
                 const data = await response.json();
                 
                 if (!data || Object.keys(data).length === 0) {
-                    listEl.innerHTML = '<div style="text-align:center; padding: 20px; color:var(--text-muted);">No hay EAs enviando datos.</div>';
-                    statusEl.innerText = "Sin conexiones";
+                    listEl.innerHTML = '<div style="text-align:center; padding: 20px; color:var(--text-muted); font-size:12px;">No hay EAs enviando datos.</div>';
+                    statusEl.innerText = "Desconectado";
                     statusEl.style.color = "var(--red)";
                     return;
                 }
 
-                statusEl.innerText = "En línea 🟢";
+                statusEl.innerText = "En línea";
                 statusEl.style.color = "var(--green)";
 
                 let html = '';
                 
                 for (const alias in data) {
                     const acc = data[alias];
-                    
-                    // Buscamos si el usuario ya le puso un nombre o avatar
                     const custom = customData[alias] || { name: acc.alias, avatar: "" };
                     
-                    // Formatear números
+                    // Formateo de números
                     const balance = parseFloat(acc.balance || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                    const perdida = parseFloat(acc.perdida || 0).toFixed(2);
-                    const ganancia = parseFloat(acc.ganancia || 0).toFixed(2);
-                    const actual = parseFloat(acc.actual || 0).toFixed(2);
-
-                    const isProfitable = parseFloat(actual) >= 0;
-                    const colorActual = isProfitable ? "verde" : "rojo";
+                    const perdida = Math.abs(parseFloat(acc.perdida || 0)).toFixed(2);
+                    const ganancia = Math.abs(parseFloat(acc.ganancia || 0)).toFixed(2);
+                    
+                    const actualNum = parseFloat(acc.actual || 0);
+                    const isProfitable = actualNum >= 0;
+                    const colorClass = isProfitable ? "verde" : "rojo";
                     const signo = isProfitable ? "+" : "";
+                    
+                    // Color del borde izquierdo
+                    const borderColor = isProfitable ? "var(--green)" : "var(--red)";
 
-                    // Renderizar Avatar (o inicial si no hay foto)
-                    let avatarHtml = '';
-                    if (custom.avatar) {
-                        avatarHtml = `<img src="${custom.avatar}" alt="Avatar">`;
-                    } else {
-                        avatarHtml = custom.name.charAt(0).toUpperCase();
-                    }
+                    // Avatar
+                    let avatarHtml = custom.avatar 
+                        ? `<img src="${custom.avatar}" alt="Avatar">` 
+                        : custom.name.charAt(0).toUpperCase();
+
+                    // Si está libre, no mostramos SL/TP
+                    const isActive = acc.estado === "Activo";
+                    const slTpHtml = isActive 
+                        ? `<div class="sl-tp"><div>SL: <span class="val-sl">-$${perdida}</span></div><div>TP: <span class="val-tp">+$${ganancia}</span></div></div>`
+                        : `<div class="sl-tp" style="color:var(--text-muted)">Sin operaciones abiertas</div>`;
 
                     html += `
-                        <div class="account-row">
+                        <div class="account-row" style="border-left-color: ${borderColor};">
                             <div class="avatar">${avatarHtml}</div>
-                            
-                            <div class="acc-info">
-                                <span class="acc-alias">${custom.name}</span>
-                                <span class="acc-status">${acc.estado} | ${acc.simbolo}</span>
-                            </div>
-
-                            <div class="acc-balance">
-                                $${balance}
-                            </div>
-
-                            <div class="acc-pl ${colorActual}">
-                                ${signo}$${actual}
-                            </div>
-
-                            <div class="acc-sl-tp">
-                                <div>SL: <span class="val-sl">$${perdida}</span></div>
-                                <div>TP: <span class="val-tp">$${ganancia}</span></div>
-                            </div>
-
-                            <button class="btn-edit" onclick="openModal('${alias}', '${custom.name}', '${custom.avatar}')">✏️ Editar</button>
+                            <div class="name-badge">${custom.name}</div>
+                            <div class="balance">$${balance}</div>
+                            <div class="pl ${colorClass}">${signo}$${actualNum.toFixed(2)}</div>
+                            ${slTpHtml}
+                            <button class="btn-edit" onclick="openModal('${alias}', '${custom.name}', '${custom.avatar}')">✏️</button>
                         </div>
                     `;
                 }
@@ -308,12 +288,12 @@
 
             } catch (error) {
                 console.error(error);
-                statusEl.innerText = "Error de conexión";
+                statusEl.innerText = "Error";
                 statusEl.style.color = "var(--red)";
             }
         }
 
-        // --- LÓGICA DEL MODAL ---
+        // --- MODAL ---
         function openModal(alias, currentName, currentAvatar) {
             editingAlias = alias;
             document.getElementById('modal-alias').innerText = alias;
@@ -330,1153 +310,45 @@
             const newName = document.getElementById('input-custom-name').value.trim();
             const newAvatar = document.getElementById('input-avatar-url').value.trim();
             
-            if (!newName) {
-                alert("El nombre no puede estar vacío.");
-                return;
-            }
+            if (!newName) { alert("El nombre no puede estar vacío."); return; }
 
             const customData = getCustomizations();
             customData[editingAlias] = { name: newName, avatar: newAvatar };
             saveCustomizations(customData);
 
             closeModal();
-            fetchMT5Data(); // Refrescar la lista inmediatamente
+            fetchMT5Data();
         }
 
-        // --- PICTURE IN PICTURE (PiP) ---
-        const pipBtn = document.getElementById('pipBtn');
-        
-        pipBtn.addEventListener('click', async () => {
+        // --- PICTURE IN PICTURE ---
+        document.getElementById('pipBtn').addEventListener('click', async () => {
             if (!('documentPictureInPicture' in window)) {
-                alert("Tu navegador no soporta Picture-in-Picture. Usa Chrome o Edge actualizado.");
+                alert("Tu navegador no soporta esta función. Usa Chrome o Edge.");
                 return;
             }
             try {
-                const pipWindow = await documentPictureInPicture.requestWindow({
-                    width: 750,
-                    height: 400,
-                });
-
-                // Copiar estilos a la ventana flotante
+                const pipWindow = await documentPictureInPicture.requestWindow({ width: 750, height: 400 });
                 const styleLink = document.createElement('style');
                 styleLink.textContent = document.querySelector('style').textContent;
                 pipWindow.document.head.appendChild(styleLink);
-
-                // Aplicar clase para el diseño de la ventana flotante
                 pipWindow.document.body.classList.add('pip-mode');
 
-                // Mover el panel a la ventana flotante
                 const panel = document.getElementById('mainPanel');
                 pipWindow.document.body.appendChild(panel);
-
-                // Bucle de actualización dentro de la ventana PiP
-                // Como el DOM se movió, las funciones de JS siguen funcionando
+                
                 const pipInterval = setInterval(fetchMT5Data, 5000);
 
-                // Devolver el panel al cerrar la ventana flotante
                 pipWindow.addEventListener('pagehide', () => {
                     document.body.appendChild(panel);
                     document.body.classList.remove('pip-mode');
                     clearInterval(pipInterval);
                 });
-            } catch (err) {
-                console.error("Error al abrir PiP:", err);
-            }
+            } catch (err) { console.error(err); }
         });
 
-        // --- INICIALIZACIÓN ---
-        fetchMT5Data(); // Primera carga
-        setInterval(fetchMT5Data, 5000); // Actualizar cada 5 segundos
-
-    </script>
-</body>
-</html><!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>C³ | Mercados evolutivos</title>
-    
-    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/aandresfx/portafolio/cf4948803ebae83693ffc6006fd9d64c787aaa76/Mercados%20evolutivos.png">
-
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <style>
-        :root {
-            --bg-color: #e0e5ec;
-            --card-bg: rgba(255, 255, 255, 0.75);
-            --text-main: #2d3748;
-            --text-muted: #718096;
-            --border-color: #e2e8f0;
-            --input-bg: rgba(255, 255, 255, 0.9);
-            --input-border: #cbd5e0;
-            --bar-bg: #edf2f7;
-            --zero-line: #a0aec0;
-            --axis-line: #cbd5e0;
-            --shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
-            --glass-border: 1px solid rgba(255, 255, 255, 0.5);
-            --bar-gap: 25px;
-            --chart-label-size: 11px;
-            
-            --hover-bg: rgba(0, 0, 0, 0.05); 
-            --check-bg: rgba(0, 0, 0, 0.08);
-        }
-
-        body.dark-mode {
-            --bg-color: #1a202c;
-            --card-bg: rgba(45, 55, 72, 0.75);
-            --text-main: #f7fafc;
-            --text-muted: #a0aec0;
-            --border-color: #4a5568;
-            --input-bg: rgba(26, 32, 44, 0.9);
-            --input-border: #4a5568;
-            --bar-bg: #4a5568;
-            --zero-line: #718096;
-            --axis-line: #4a5568;
-            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-            --glass-border: 1px solid rgba(255, 255, 255, 0.05);
-            
-            --hover-bg: rgba(255, 255, 255, 0.1);
-            --check-bg: rgba(255, 255, 255, 0.15);
-        }
-
-        body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-color);
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed; 
-            color: var(--text-main);
-            margin: 0;
-            padding: 20px;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            transition: background 0.3s ease, color 0.3s ease;
-            position: relative;
-            overflow-x: hidden;
-        }
-
-        .container {
-            max-width: 1800px;
-            width: 100%;
-            display: grid;
-            gap: 20px;
-            align-items: start;
-            z-index: 1;
-            transition: all 0.3s ease;
-            grid-template-columns: minmax(0, 1fr);
-            grid-template-areas: "chart";
-        }
-
-        .container.show-table { grid-template-areas: "chart" "table"; }
-        
-        .container.show-alerts { 
-            grid-template-columns: minmax(0, 1fr) 620px; 
-            grid-template-areas: "chart alerts"; 
-            align-items: start;
-        }
-        
-        .container.show-table.show-alerts { 
-            grid-template-columns: minmax(0, 1fr) 620px; 
-            grid-template-areas: "chart alerts" "table table"; 
-        }
-
-        /* NUEVA ÁREA PARA MT5 */
-        .container.show-mt5 { 
-            grid-template-columns: minmax(0, 1fr) 620px; 
-            grid-template-areas: "chart mt5"; 
-            align-items: start;
-        }
-        .container.show-table.show-mt5 { 
-            grid-template-columns: minmax(0, 1fr) 620px; 
-            grid-template-areas: "chart mt5" "table table"; 
-        }
-        .container.show-alerts.show-mt5 { 
-            grid-template-columns: minmax(0, 1fr) 620px; 
-            grid-template-areas: "chart alerts" "chart mt5"; 
-            align-items: start;
-        }
-
-        @media (max-width: 1200px) {
-            .container, .container.show-table, .container.show-alerts, .container.show-table.show-alerts, .container.show-mt5, .container.show-table.show-mt5, .container.show-alerts.show-mt5 { 
-                grid-template-columns: 1fr; 
-                grid-template-areas: "chart" "alerts" "mt5" "table"; 
-            }
-        }
-
-        .panel-tabla { grid-area: table; display: none; }
-        .panel-grafico { grid-area: chart; display: flex; }
-        
-        .panel-alertas { 
-            grid-area: alerts; 
-            display: none; 
-            flex-direction: column; 
-            height: 660px;
-            overflow: hidden; 
-        }
-
-        .panel-mt5 {
-            grid-area: mt5;
-            display: none;
-            flex-direction: column;
-            height: 660px;
-            overflow: hidden;
-        }
-
-        .glass-panel {
-            background: var(--card-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: var(--glass-border);
-            border-radius: 12px;
-            box-shadow: var(--shadow);
-            padding: 15px;
-            transition: background 0.3s ease, opacity 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-        }
-
-        .panel-header {
-            display: flex; justify-content: space-between; align-items: center;
-            position: relative; margin-bottom: 15px; padding: 0 10px;
-        }
-        h2 { margin: 0; font-size: 18px; text-align: center; text-transform: uppercase; letter-spacing: 1px; flex-grow: 1; }
-        
-        .header-tools { display: flex; gap: 5px; }
-        .icon-btn {
-            background: transparent; border: none; color: var(--text-muted);
-            font-size: 14px; cursor: pointer; padding: 4px; border-radius: 4px; transition: all 0.2s;
-        }
-        .icon-btn:hover { color: var(--text-main); background: rgba(0,0,0,0.05); }
-        body.dark-mode .icon-btn:hover { background: rgba(255,255,255,0.1); }
-
-        .datetime-display {
-            position: absolute; top: 15px; left: 20px; font-size: 14px;
-            color: var(--text-muted); font-weight: 600; z-index: 10;
-        }
-
-        .dropdown-menu {
-            position: absolute; top: 35px; background: var(--card-bg); border: var(--glass-border);
-            border-radius: 8px; padding: 15px; box-shadow: var(--shadow); z-index: 50;
-            display: none; flex-direction: column; gap: 8px; font-size: 12px; backdrop-filter: blur(10px);
-            max-height: 80vh; overflow-y: auto;
-        }
-        .dropdown-menu.active { display: flex; }
-        .dropdown-menu label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-        .dropdown-menu hr { width: 100%; border: 0; border-top: 1px solid var(--border-color); margin: 5px 0; }
-        
-        #chart-settings-menu { right: 10px; width: 240px; }
-        #table-settings-menu { left: 10px; width: 200px; }
-
-        #chart-labels-list { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; }
-        .drag-item {
-            display: flex; align-items: center; gap: 8px; padding: 6px 8px;
-            background: var(--input-bg); border: 1px solid var(--border-color);
-            border-radius: 6px; cursor: grab; user-select: none;
-        }
-        .drag-item:active { cursor: grabbing; }
-        .drag-handle { color: var(--text-muted); font-size: 14px; font-weight: bold; letter-spacing: -1px;}
-
-        .table-container { width: 100%; overflow-x: auto; flex-grow: 1; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 5px 3px; text-align: left; border-bottom: 1px solid var(--border-color); vertical-align: middle; white-space: nowrap; }
-        
-        th { font-size: 10px; color: var(--text-muted); text-transform: uppercase; cursor: grab; user-select: none; }
-        th:active { cursor: grabbing; }
-        
-        input, select {
-            padding: 5px; border: 1px solid var(--input-border); border-radius: 4px;
-            font-family: inherit; font-size: 11px; box-sizing: border-box; background: var(--input-bg); color: var(--text-main);
-            transition: border-color 0.2s;
-        }
-        input:focus, select:focus { border-color: #4299e1; outline: none; }
-        
-        .in-id { width: 30px; text-align: center; font-weight: bold; }
-        .in-name { width: 80px; }
-        .in-platform { width: 60px; }
-        .in-investor { width: 85px; }
-        .in-cap { width: 65px; text-align: right; }
-        .in-cost { width: 55px; text-align: right; }
-        .in-date { width: 75px; text-align: center; }
-        .in-mod { width: 85px; }
-        .in-status { width: 95px; }
-        .in-num { width: 45px; text-align: center; }
-        .in-url { width: 60px; font-size: 10px; }
-        .in-notes { width: 80px; }
-        .in-check { width: 16px; height: 16px; cursor: pointer; accent-color: #4299e1; }
-        .in-alert { width: 45px; text-align: center; }
-        .in-news { width: 35px; text-align: center; }
-        .in-daily-limit { width: 55px; text-align: center; }
-        .in-risk { width: 55px; text-align: center; }
-        .in-risk-usd { width: 65px; text-align: right; }
-        .in-session, .in-system, .in-zone { width: 55px; text-align: center; font-size: 10px; }
-        
-        .btn-delete {
-            background: transparent; border: none; cursor: pointer; font-size: 14px; color: #e53e3e; transition: transform 0.2s;
-            flex-shrink: 0;
-        }
-        .btn-delete:hover { transform: scale(1.2); }
-
-        .btn-add {
-            background: #4299e1; color: white; border: none; padding: 10px 15px;
-            border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 15px;
-            width: 100%; font-size: 13px; transition: background 0.2s;
-        }
-        .btn-add:hover { background: #3182ce; }
-
-        /* --- GRÁFICO --- */
-        .chart-layout { display: flex; position: relative; margin-top: 10px; padding-bottom: 10px; flex-grow: 1; }
-        .y-axis { position: relative; width: 35px; height: 400px; border-right: 1px solid var(--axis-line); margin-right: 15px; margin-top: 40px; flex-shrink: 0; }
-        .y-tick { position: absolute; right: 5px; transform: translateY(-50%); font-size: 11px; color: var(--text-muted); font-weight: 600; }
-        .y-tick::after { content: ''; position: absolute; right: -16px; top: 50%; width: 10px; height: 1px; background: var(--axis-line); }
-        .y-tick-minor { position: absolute; right: 5px; transform: translateY(-50%); font-size: 9px; color: var(--text-muted); font-weight: normal; opacity: 0.8; }
-        .y-tick-minor::after { content: ''; position: absolute; right: -16px; top: 50%; width: 5px; height: 1px; background: var(--axis-line); opacity: 0.4; }
-
-        .charts-wrapper { display: flex; gap: var(--bar-gap); flex-grow: 1; position: relative; height: 560px; overflow-x: auto; overflow-y: hidden; padding-top: 40px; padding-left: 30px; }
-        .global-zero-line { position: absolute; width: 100%; height: 1px; background-color: var(--zero-line); z-index: 0; border-bottom: 1px dashed var(--axis-line); }
-        .chart-column { position: relative; width: 45px; height: 400px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
-        .bar-container { position: relative; width: 100%; height: 400px; cursor: pointer; }
-        .bar-container:hover .bar-fill { opacity: 0.8; }
-
-        .year-divider { position: relative; width: 1px; height: 400px; background-color: var(--axis-line); flex-shrink: 0; opacity: 0.5; margin: 0 5px; }
-        .year-label { position: absolute; top: -35px; left: 50%; transform: translateX(-50%); background: var(--input-bg); border: 1px solid var(--border-color); padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; color: var(--text-muted); white-space: nowrap; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-
-        .avatar-container { position: absolute; top: -40px; left: 50%; transform: translateX(-50%); width: 28px; height: 28px; border-radius: 50%; background: var(--input-bg); border: 2px solid var(--border-color); box-shadow: 0 2px 5px rgba(0,0,0,0.2); overflow: hidden; z-index: 5; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: var(--text-muted); }
-        .avatar-container img { width: 100%; height: 100%; object-fit: cover; }
-
-        .bar-range-bg { position: absolute; width: 100%; background-color: var(--bar-bg); border-radius: 4px; z-index: 1; display: flex; justify-content: center; }
-        .target-text { position: absolute; top: -20px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
-        .min-text { position: absolute; bottom: -20px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
-        .bar-fill { position: absolute; width: 100%; border-radius: 4px; z-index: 2; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; }
-        .val-text { font-size: 11px; font-weight: bold; text-align: center; line-height: 1.1; }
-
-        .labels-area { position: absolute; top: 100%; width: 80px; left: 50%; transform: translateX(-50%); text-align: center; padding-top: 10px; z-index: 10; cursor: pointer; border-radius: 8px; transition: background 0.2s; }
-        .labels-area:hover { background: var(--hover-bg); }
-        .name-text { font-size: var(--chart-label-size); font-weight: 600; margin-bottom: 4px; word-wrap: break-word; white-space: normal; display: inline-block; padding: 2px 6px; border-radius: 4px; }
-        .alert-text { font-size: 14px; margin-bottom: 2px; }
-        .cap-text { font-size: calc(var(--chart-label-size) - 1px); color: var(--text-main); font-weight: bold; margin-bottom: 2px; }
-        .cost-text { font-size: calc(var(--chart-label-size) - 1px); color: #e53e3e; font-weight: bold; margin-bottom: 2px; }
-        .risk-text { font-size: calc(var(--chart-label-size) - 2px); color: #ffffff; font-weight: bold; margin-bottom: 2px; }
-        .status-text { font-size: calc(var(--chart-label-size) + 1px); margin-bottom: 2px; white-space: normal; }
-        .date-text { font-size: calc(var(--chart-label-size) - 2px); color: var(--text-muted); margin-bottom: 2px; }
-        .audit-link { font-size: calc(var(--chart-label-size) - 1px); color: #4299e1; text-decoration: none; display: block; margin-bottom: 4px; font-weight: 600;}
-        .audit-link:hover { text-decoration: underline; }
-        .notes-text { font-size: calc(var(--chart-label-size) - 2px); color: var(--text-muted); font-style: italic; word-wrap: break-word; white-space: normal; line-height: 1.1;}
-        
-        sup { font-size: 0.7em; font-weight: bold; vertical-align: super; color: inherit; }
-
-        /* --- BOTONES FLOTANTES --- */
-        .settings-btn, .management-btn, .alert-btn, .table-btn, .mt5-btn {
-            position: fixed; left: 20px; background: var(--card-bg); color: var(--text-main);
-            border: var(--glass-border); border-radius: 50%; width: 45px; height: 45px; font-size: 20px; cursor: pointer;
-            box-shadow: var(--shadow); z-index: 100; display: flex; align-items: center; justify-content: center;
-            transition: transform 0.2s, opacity 0.2s; backdrop-filter: blur(10px);
-        }
-        .settings-btn:hover, .management-btn:hover, .alert-btn:hover, .table-btn:hover, .mt5-btn:hover { transform: scale(1.1); }
-        .settings-btn { bottom: 20px; }
-        .management-btn { bottom: 75px; font-size: 22px; }
-        .alert-btn { bottom: 130px; font-size: 20px; }
-        .mt5-btn { bottom: 185px; font-size: 20px; }
-        .table-btn { bottom: 240px; font-size: 20px; }
-        .btn-inactive { opacity: 0.4; }
-
-        .settings-panel, .management-panel {
-            position: fixed; left: 20px; background: var(--card-bg); border: var(--glass-border);
-            border-radius: 10px; padding: 15px; width: 340px; box-shadow: var(--shadow); z-index: 100;
-            display: none; flex-direction: column; gap: 10px; backdrop-filter: blur(10px);
-            max-height: 75vh; overflow-y: auto;
-        }
-        .settings-panel.active, .management-panel.active { display: flex; }
-        .settings-panel { bottom: 75px; }
-        .management-panel { bottom: 130px; }
-
-        .settings-panel label, .management-panel label { font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;}
-        .settings-panel input[type="color"] { width: 30px; height: 25px; padding: 0; border: none; cursor: pointer; flex-shrink: 0;}
-        .settings-input { width: 100%; padding: 6px; font-size: 11px; margin-top: 5px; }
-        
-        .toggle-btn { background: #4299e1; color: white; border: none; padding: 8px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px; }
-        .toggle-btn.secondary { background: #718096; }
-        .toggle-btn:hover { opacity: 0.9; }
-        .checkbox-label { font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-        input[type="range"] { width: 100%; cursor: pointer; }
-        
-        .company-list, .investor-list, .modality-list, .platform-list { display: flex; flex-direction: column; gap: 8px; margin-top: 5px; max-height: 180px; overflow-y: auto; padding-right: 5px;}
-        .list-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .list-row input[type="text"] { flex: 1; min-width: 0; padding: 4px 6px; font-size: 11px; }
-        .list-row img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); flex-shrink: 0;}
-        .list-row .avatar-placeholder { width: 24px; height: 24px; border-radius: 50%; background: #ccc; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; color: #333; flex-shrink: 0;}
-
-        .tabs { display: flex; gap: 5px; margin-bottom: 10px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; flex-wrap: wrap; }
-        .tab-btn { flex: 1; padding: 6px; background: var(--input-bg); border: 1px solid var(--input-border); border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 10px; color: var(--text-muted); transition: all 0.2s; min-width: 60px;}
-        .tab-btn.active { background: #4299e1; color: white; border-color: #4299e1; }
-        .tab-content { display: none; flex-direction: column; gap: 10px; }
-        .tab-content.active { display: flex; }
-
-        /* --- MODAL DE EDICIÓN --- */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.4); backdrop-filter: blur(5px);
-            display: none; justify-content: center; align-items: center; z-index: 1000;
-        }
-        .modal-overlay.active { display: flex; }
-        .modal-content {
-            background: var(--card-bg); padding: 25px; border-radius: 12px;
-            border: var(--glass-border); box-shadow: var(--shadow);
-            width: 380px; text-align: center; display: flex; flex-direction: column; gap: 15px;
-            animation: scaleIn 0.2s ease-out;
-        }
-        @keyframes scaleIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-        
-        .modal-info-header {
-            display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap;
-            padding-bottom: 15px; border-bottom: 1px solid var(--border-color); margin-bottom: 5px;
-        }
-        .modal-info-header img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
-        .modal-info-header .avatar-placeholder { width: 24px; height: 24px; border-radius: 50%; background: var(--border-color); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
-
-        .modal-input-label { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; padding: 0 5px; }
-        .ops-grid { display: flex; flex-direction: column; gap: 5px; max-height: 200px; overflow-y: auto; padding-right: 5px; }
-        .op-row { display: flex; gap: 5px; align-items: center; }
-        .op-row input { flex: 1; font-size: 14px; text-align: center; padding: 8px; font-weight: bold; border-radius: 6px; background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-main); }
-        .op-row input:focus { border-color: #4299e1; outline: none; box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2); }
-        .op-row .btn-delete { font-size: 16px; padding: 5px; }
-        
-        .total-display { font-size: 18px; font-weight: bold; margin: 10px 0; padding: 10px; border-radius: 8px; background: var(--check-bg); display: flex; justify-content: space-between; align-items: center; }
-        
-        .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 5px; flex-wrap: wrap; }
-        .modal-actions .toggle-btn { flex: 1; padding: 10px; min-width: 80px; }
-
-        /* --- PANEL HOY Y MT5 --- */
-        #alert-list-container, #mt5-list-container {
-            flex-grow: 1; overflow: auto; display: flex; flex-direction: column;
-            padding-right: 5px; padding-bottom: 20px;
-        }
-
-        .tree-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; }
-        .tree-session { display: flex; flex-direction: column; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden; background: var(--card-bg); }
-        .tree-session-label {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 6px 12px; border-bottom: 1px solid var(--border-color);
-            font-weight: 800; font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
-        }
-        .tree-session-label input[type="color"] {
-            width: 18px; height: 18px; padding: 0; border: none; background: transparent; cursor: pointer;
-        }
-        .tree-systems { display: flex; flex-direction: column; }
-        .tree-session-label { cursor: pointer; user-select: none; }
-        .tree-session-label:hover { filter: brightness(1.15); }
-        .sess-title { display: flex; align-items: center; gap: 8px; }
-        .sess-arrow { display: inline-block; width: 10px; font-size: 12px; }
-        .sess-count { font-weight: 700; font-size: 10px; padding: 1px 6px; border-radius: 10px; background: var(--check-bg); color: var(--text-main); letter-spacing: 0; }
-        .tree-system { display: flex; border-bottom: 1px solid var(--border-color); }
-        .tree-system:last-child { border-bottom: none; }
-        .tree-system-label, .tree-zone-label { position: relative; cursor: pointer; }
-        .label-color { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
-        .tree-system-label { width: 26px; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border-color); background: var(--hover-bg); font-weight: bold; font-size: 11px; }
-        .tree-zones { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-        .tree-zone { display: flex; border-bottom: 1px solid var(--border-color); }
-        .tree-zone:last-child { border-bottom: none; }
-        .tree-zone-label { width: 26px; display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border-color); background: var(--card-bg); font-weight: bold; font-size: 11px; }
-        .tree-accounts { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-color); padding: 3px; min-height: 34px; gap: 3px; }
-
-        .account-item { display: flex; align-items: center; gap: 6px; padding: 3px 6px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: 4px; font-size: 10px; cursor: grab; user-select: none; }
-        .account-item:active { cursor: grabbing; }
-        .account-item:hover { border-color: #4299e1; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-
-        .acc-avatar { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--border-color); background: var(--input-bg); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; color: var(--text-muted); overflow: hidden; flex-shrink: 0; }
-        .acc-name { font-weight: bold; white-space: nowrap; flex-shrink: 0; }
-        .acc-cap { color: var(--text-muted); min-width: 54px; white-space: nowrap; }
-        .acc-actual { font-weight: bold; min-width: 40px; white-space: nowrap; }
-        .acc-mod { border-radius: 3px; padding: 1px 5px; font-size: 9px; font-weight: bold; white-space: nowrap; min-width: 52px; text-align: center; box-sizing: border-box; }
-        .acc-news { width: 12px; text-align: center; font-size: 10px; flex-shrink: 0; }
-        .acc-limit { color: #e53e3e; font-weight: bold; min-width: 22px; white-space: nowrap; }
-        .acc-risk { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 100px; padding: 2px 6px; border-radius: 4px; box-sizing: border-box; font-weight: bold; white-space: nowrap; }
-        .acc-risk.on { background: rgba(229, 62, 62, 0.22); border: 1px solid #e53e3e; color: var(--text-main); }
-        .acc-remove { width: 14px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 11px; padding: 0; flex-shrink: 0; }
-        .acc-remove:hover { color: #e53e3e; }
-        .acc-remove.off { visibility: hidden; pointer-events: none; }
-        .acc-daily { margin-left: auto; min-width: 54px; text-align: center; font-weight: bold; padding: 3px 6px; border-radius: 3px; font-size: 10px; cursor: pointer; }
-
-        .sortable-ghost { opacity: 0.4; border: 2px dashed #4299e1; background: rgba(66, 153, 225, 0.1); }
-        .sortable-chosen { background: rgba(66, 153, 225, 0.2); }
-
-        .section-title { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; margin-bottom: 5px; padding-left: 5px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px; }
-
-        /* --- MARCA DE AGUA --- */
-        .brand-container { position: fixed; bottom: 25px; right: 25px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 100; pointer-events: none; }
-        .brand-logo { display: flex; align-items: center; gap: 8px; background: var(--card-bg); border: var(--glass-border); padding: 4px 12px 4px 4px; border-radius: 50px; box-shadow: var(--shadow); backdrop-filter: blur(10px); }
-        .brand-logo img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background-color: var(--input-bg); }
-        .brand-logo span { font-size: 12px; font-weight: 600; color: var(--text-main); letter-spacing: 0.5px; }
-        .watermark { font-size: 12px; color: var(--text-muted); opacity: 0.8; font-weight: 500; }
-        .watermark a { color: inherit; text-decoration: none; font-weight: bold; }
-        .watermark a:hover { text-decoration: underline; opacity: 1; }
-    </style>
-</head>
-<body>
-
-    <!-- MODAL DE EDICIÓN -->
-    <div class="modal-overlay" id="edit-modal">
-        <div class="modal-content">
-            <div class="modal-info-header" id="modal-info-header"></div>
-            
-            <div class="modal-input-label">
-                <span id="modal-input-label" style="font-weight:bold; font-size:12px;">Rendimiento de hoy:</span>
-                <select id="daily-input-type" style="display:none; padding:4px; font-size:11px; border-radius:4px;">
-                    <option value="pct">Porcentaje (%)</option>
-                    <option value="usd">Dólares ($)</option>
-                </select>
-            </div>
-            
-            <div class="ops-grid" id="ops-container"></div>
-            
-            <div class="total-display" id="modal-total-display">
-                <span>Total:</span>
-                <span id="modal-total-val">0.0%</span>
-            </div>
-            
-            <div class="modal-actions">
-                <button class="toggle-btn" onclick="addModalOp()" id="btn-add-op" style="background:#38a169; display:none;">+ Añadir Operación</button>
-                <button class="toggle-btn secondary" onclick="clearAllOps()" id="btn-clear-ops" style="display:none; color:white; background:#e53e3e;">Borrar Todo</button>
-            </div>
-            <div class="modal-actions">
-                <button class="toggle-btn" onclick="saveModalValue()">Guardar</button>
-                <button class="toggle-btn secondary" onclick="closeEditModal()">Cancelar</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="container" id="main-container">
-        <!-- Panel Gráfico -->
-        <div class="panel-grafico glass-panel" id="panel-grafico-export">
-            <div class="datetime-display" id="datetime-display"></div>
-
-            <div class="panel-header">
-                <div style="width: 60px;"></div>
-                <h2>CENTRO DE CONTROL DE CUENTAS</h2>
-                <div class="header-tools">
-                    <button class="icon-btn" onclick="exportChart()" title="Descargar Imagen">📸</button>
-                    <button class="icon-btn" onclick="toggleChartSettings()" title="Configurar">⚙️</button>
-                </div>
-                
-                <div class="dropdown-menu" id="chart-settings-menu">
-                    <span style="font-weight:bold; font-size:11px; color:var(--text-muted);">Mostrar en las barras:</span>
-                    <select id="bar-val-display" onchange="cambiarBarValueDisplay(this.value)" style="width:100%; padding:4px; margin-bottom: 10px;">
-                        <option value="pct">Porcentaje (%)</option>
-                        <option value="usd">Dólares ($)</option>
-                        <option value="both">Ambos</option>
-                    </select>
-
-                    <hr>
-                    <span style="font-weight:bold; font-size:11px; color:var(--text-muted);">Filtros:</span>
-                    <div style="display:grid; gap:5px; margin-top:5px; margin-bottom:10px;">
-                        <select id="filter-year" onchange="updateFilter('year', this.value)" style="width:100%; padding:4px; font-size:11px;"></select>
-                        <select id="filter-company" onchange="updateFilter('company', this.value)" style="width:100%; padding:4px; font-size:11px;"></select>
-                        <select id="filter-investor" onchange="updateFilter('investor', this.value)" style="width:100%; padding:4px; font-size:11px;"></select>
-                        <select id="filter-modality" onchange="updateFilter('modality', this.value)" style="width:100%; padding:4px; font-size:11px;"></select>
-                        <select id="filter-status" onchange="updateFilter('status', this.value)" style="width:100%; padding:4px; font-size:11px;"></select>
-                    </div>
-                    <button class="toggle-btn secondary" onclick="clearFilters()" style="width:100%; margin-bottom:10px; padding:4px; font-size:11px;">Limpiar Filtros</button>
-
-                    <hr>
-                    <span style="font-weight:bold; font-size:11px; color:var(--text-muted);">Textos debajo (Arrastrar para ordenar):</span>
-                    <div id="chart-labels-list"></div>
-                    
-                    <hr>
-                    <label style="flex-direction: column; align-items: flex-start; gap: 5px;">
-                        <span>Tamaño de letra: <span id="font-size-val">11</span>px</span>
-                        <input type="range" id="font-size-slider" min="8" max="20" value="11" oninput="cambiarFontSize(this.value)">
-                    </label>
-                    <label style="flex-direction: column; align-items: flex-start; gap: 5px;">
-                        <span>Separación de barras:</span>
-                        <input type="range" id="gap-slider" min="5" max="80" value="25" oninput="cambiarGapBars(this.value)">
-                    </label>
-                </div>
-            </div>
-            <div class="chart-layout">
-                <div class="y-axis" id="y-axis"></div>
-                <div class="charts-wrapper" id="chart-area">
-                    <div class="global-zero-line" id="global-zero-line"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Panel de Monitoreo (HOY) -->
-        <div class="panel-alertas glass-panel" id="panel-alertas">
-            <div class="panel-header">
-                <div class="header-tools">
-                    <button class="icon-btn" onclick="toggleAllSessions()" title="Minimizar / maximizar todas las sesiones">↕️</button>
-                </div>
-                <h2>HOY</h2>
-                <div class="header-tools">
-                    <button class="icon-btn" onclick="toggleAlerts()" title="Cerrar Panel">❌</button>
-                </div>
-            </div>
-            <div id="alert-list-container"></div>
-        </div>
-
-        <!-- Panel MT5 en Vivo -->
-        <div class="panel-mt5 glass-panel" id="panel-mt5">
-            <div class="panel-header">
-                <div class="header-tools">
-                    <button class="icon-btn" onclick="fetchMT5Data()" title="Actualizar datos">🔄</button>
-                </div>
-                <h2>MT5 EN VIVO</h2>
-                <div class="header-tools">
-                    <button class="icon-btn" onclick="toggleMT5()" title="Cerrar Panel">❌</button>
-                </div>
-            </div>
-            <div id="mt5-list-container">
-                <div style="text-align:center; padding: 20px; font-size:12px; color:var(--text-muted);">Conectando a Firebase...</div>
-            </div>
-        </div>
-
-        <!-- Panel Tabla -->
-        <div class="panel-tabla glass-panel" id="panel-tabla">
-            <div class="panel-header">
-                <div class="header-tools">
-                    <button class="icon-btn" onclick="toggleTableSettings()" title="Configurar columnas">⚙️</button>
-                </div>
-                <h2>Empresas</h2>
-                <div class="header-tools">
-                    <button class="icon-btn" onclick="toggleTable()" title="Cerrar Tabla">❌</button>
-                </div>
-                
-                <div class="dropdown-menu" id="table-settings-menu">
-                    <span style="font-weight:bold; font-size:11px; color:var(--text-muted);">Mostrar columnas:</span>
-                </div>
-            </div>
-            <div class="table-container">
-                <table id="tabla-datos">
-                    <thead>
-                        <tr id="table-headers"></tr>
-                    </thead>
-                    <tbody></tbody>
-                </table>
-            </div>
-            <button class="btn-add" onclick="agregarFila()">+ Añadir Cuenta</button>
-        </div>
-    </div>
-
-    <button class="table-btn" id="btn-toggle-table" onclick="toggleTable()" title="Mostrar/Ocultar Tabla">📝</button>
-    <button class="mt5-btn" id="btn-toggle-mt5" onclick="toggleMT5()" title="Mostrar/Ocultar MT5">📡</button>
-    <button class="alert-btn" id="btn-toggle-alerts" onclick="toggleAlerts()" title="Mostrar/Ocultar Monitoreo">💻</button>
-    <button class="management-btn" onclick="toggleManagementPanel()" title="Gestionar Datos">➕</button>
-    <button class="settings-btn" onclick="toggleGlobalSettings()" title="Ajustes Visuales">⚙️</button>
-    
-    <div class="management-panel" id="management-panel">
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('empresas', this)">Empresas</button>
-            <button class="tab-btn" onclick="switchTab('inversores', this)">Inversores</button>
-            <button class="tab-btn" onclick="switchTab('modalidades', this)">Modalidades</button>
-            <button class="tab-btn" onclick="switchTab('plataformas', this)">Plataformas</button>
-        </div>
-
-        <div class="tab-content active" id="tab-empresas">
-            <div class="company-list" id="company-list"></div>
-            <div style="display:flex; gap:5px; margin-top:5px;">
-                <input type="text" id="new-company-name" class="settings-input" placeholder="Nueva empresa" style="margin-top:0;">
-                <input type="color" id="new-company-color" value="#4299e1" style="width:30px; height:28px; padding:0; border:none;">
-                <button class="toggle-btn" onclick="agregarEmpresa()" style="padding:4px 8px;">+</button>
-            </div>
-        </div>
-
-        <div class="tab-content" id="tab-inversores">
-            <div class="investor-list" id="investor-list"></div>
-            <div style="display:flex; gap:5px; margin-top:5px; flex-wrap: wrap;">
-                <input type="text" id="new-investor-name" class="settings-input" placeholder="Nombre" style="margin-top:0; flex:1;">
-                <input type="file" id="new-investor-avatar" accept="image/*" style="display:none;" onchange="previewAvatar(event)">
-                <button class="toggle-btn secondary" onclick="document.getElementById('new-investor-avatar').click()" style="padding:4px 8px;">Foto</button>
-                <img id="avatar-preview" src="" style="width:28px; height:28px; border-radius:50%; display:none; object-fit:cover; border:1px solid #ccc;">
-                <button class="toggle-btn" onclick="agregarInversor()" style="padding:4px 8px;">+</button>
-            </div>
-        </div>
-
-        <div class="tab-content" id="tab-modalidades">
-            <div class="modality-list" id="modality-list"></div>
-            <div style="display:flex; gap:5px; margin-top:5px;">
-                <input type="text" id="new-modality-name" class="settings-input" placeholder="Nueva modalidad" style="margin-top:0;">
-                <input type="color" id="new-modality-color" value="#cbd5e0" style="width:30px; height:28px; padding:0; border:none;">
-                <button class="toggle-btn" onclick="agregarModalidad()" style="padding:4px 8px;">+</button>
-            </div>
-        </div>
-
-        <div class="tab-content" id="tab-plataformas">
-            <div class="platform-list" id="platform-list"></div>
-            <div style="display:flex; gap:5px; margin-top:5px;">
-                <input type="text" id="new-platform-name" class="settings-input" placeholder="Nueva plataforma" style="margin-top:0;">
-                <button class="toggle-btn" onclick="agregarPlataforma()" style="padding:4px 8px;">+</button>
-            </div>
-        </div>
-    </div>
-
-    <div class="settings-panel" id="global-settings-panel">
-        <label style="margin-top:5px;">Colores de Barras:</label>
-        <label>Positivo: <input type="color" id="color-pos" onchange="guardarColores()"></label>
-        <label>Negativo: <input type="color" id="color-neg" onchange="guardarColores()"></label>
-        <label>Aprobado: <input type="color" id="color-passed" onchange="guardarColores()"></label>
-        <label>Desaprobado: <input type="color" id="color-failed" onchange="guardarColores()"></label>
-
-        <hr style="width:100%; border:0; border-top:1px solid var(--border-color); margin: 5px 0;">
-        
-        <div>
-            <label style="font-size:11px; color:var(--text-muted); margin-top:5px; display:block;">Sube un archivo de imagen de fondo:</label>
-            <input type="file" id="bg-file-input" class="settings-input" accept="image/*" onchange="cargarImagenLocal(event)">
-        </div>
-        <div>
-            <label style="font-size:11px; color:var(--text-muted);">Opacidad de la capa: <span id="opacity-val">50</span>%</label>
-            <input type="range" id="bg-opacity" min="0" max="100" value="50" oninput="cambiarOpacidad(this.value)">
-        </div>
-
-        <button class="toggle-btn" onclick="toggleDarkMode()">Modo Oscuro 🌙 / ☀️</button>
-        <button class="toggle-btn secondary" onclick="quitarFondo()">Quitar Imagen de Fondo</button>
-
-        <hr style="width:100%; border:0; border-top:1px solid var(--border-color); margin: 5px 0;">
-        
-        <label style="color: #4299e1;">Copia de seguridad</label>
-        <div style="display:flex; gap:5px;">
-            <button class="toggle-btn" onclick="exportarDatos()" style="flex:1; font-size:11px;">Descargar datos</button>
-            <button class="toggle-btn secondary" onclick="document.getElementById('file-import').click()" style="flex:1; font-size:11px;">Cargar datos</button>
-            <input type="file" id="file-import" accept=".json" style="display:none;" onchange="importarDatos(event)">
-        </div>
-    </div>
-
-    <div class="brand-container">
-        <div class="brand-logo">
-            <img src="https://raw.githubusercontent.com/aandresfx/portafolio/cf4948803ebae83693ffc6006fd9d64c787aaa76/Mercados%20evolutivos.png" alt="Logo">
-            <span>Mercados Evolutivos</span>
-        </div>
-        <div class="watermark">
-            creado por <a href="https://www.instagram.com/aandresfx/" target="_blank">aandres.fx</a>
-        </div>
-    </div>
-
-    <script>
-        const store = (() => {
-          const cache = new Map();
-          let db = null, pendiente = Promise.resolve(), fallo = null;
-          const abrir = () => new Promise((ok, err) => {
-            const r = indexedDB.open("portafolio", 1);
-            r.onupgradeneeded = () => r.result.createObjectStore("kv");
-            r.onsuccess = () => ok(r.result);
-            r.onerror = () => err(r.error);
-          });
-          const tx = (modo, fn) => new Promise((ok, err) => {
-            const t = db.transaction("kv", modo), req = fn(t.objectStore("kv"));
-            t.oncomplete = () => ok(req && req.result);
-            t.onerror = t.onabort = () => err(t.error);
-          });
-          const encolar = (enDB, enLS) => {
-            pendiente = pendiente.then(() => db ? enDB() : enLS())
-              .catch(e => { fallo = e; console.error("Almacenamiento:", e); });
-          };
-          const ready = (async () => {
-            try {
-              db = await abrir();
-              await new Promise((ok, err) => {
-                const t = db.transaction("kv", "readonly"), c = t.objectStore("kv").openCursor();
-                c.onsuccess = () => { const cur = c.result; if (cur) { cache.set(cur.key, cur.value); cur.continue(); } };
-                t.oncomplete = ok; t.onerror = () => err(t.error);
-              });
-              if (!cache.has("__migrado")) {
-                for (const k of Object.keys(localStorage)) {
-                  if (cache.has(k)) continue;
-                  const v = localStorage.getItem(k);
-                  await tx("readwrite", s => s.put(v, k)); cache.set(k, v);
-                }
-                await tx("readwrite", s => s.put("1", "__migrado")); cache.set("__migrado", "1");
-              }
-              navigator.storage?.persist?.();
-            } catch (e) {
-              console.error("IndexedDB no disponible, se usa localStorage:", e);
-              db = null;
-              try { for (const k of Object.keys(localStorage)) cache.set(k, localStorage.getItem(k)); } catch {}
-            }
-          })();
-          return {
-            ready,
-            getItem: k => (cache.has(k) ? cache.get(k) : null),
-            setItem: (k, v) => { v = String(v); cache.set(k, v); encolar(() => tx("readwrite", s => s.put(v, k)), () => localStorage.setItem(k, v)); },
-            removeItem: k => { cache.delete(k); encolar(() => tx("readwrite", s => s.delete(k)), () => localStorage.removeItem(k)); },
-            flush: async () => { await pendiente; if (fallo) { const e = fallo; fallo = null; throw e; } }
-          };
-        })();
-    </script>
-
-    <script type="text/plain" id="app-src">
-        // --- COLUMNAS ---
-        const columnasDef = [
-            { key: 'visible', label: '👁' },
-            { key: 'id', label: 'ID' },
-            { key: 'name', label: 'Empresa' },
-            { key: 'platform', label: 'Plataforma' },
-            { key: 'investor', label: 'Inversor' },
-            { key: 'session', label: 'Sesión' },
-            { key: 'system', label: 'Sistema' },
-            { key: 'zone', label: 'Zona' },
-            { key: 'capital', label: 'Capital' },
-            { key: 'cost', label: 'Costo' },
-            { key: 'risk', label: 'Riesgo %' }, 
-            { key: 'dailyLimit', label: 'Lím. Diario' }, 
-            { key: 'risk_usd', label: 'Riesgo $' }, 
-            { key: 'startDate', label: 'Inicio' },
-            { key: 'lastActivity', label: 'Últ. Actividad' }, 
-            { key: 'modality', label: 'Modalidad' },
-            { key: 'status', label: 'Estado' },
-            { key: 'actual', label: 'Actual' },
-            { key: 'min', label: 'Mín' },
-            { key: 'max', label: 'Obj' },
-            { key: 'url', label: 'URL' },
-            { key: 'notes', label: 'Notas' },
-            { key: 'alert', label: 'Monitoreo' }, 
-            { key: 'news', label: 'Noticia 📰' }, 
-            { key: 'actions', label: '' }
-        ];
-
-        let columnOrder = JSON.parse(store.getItem('columnOrder')) || ['visible', 'id', 'name', 'platform', 'investor', 'session', 'system', 'zone', 'capital', 'cost', 'risk', 'dailyLimit', 'risk_usd', 'startDate', 'lastActivity', 'modality', 'status', 'actual', 'min', 'max', 'url', 'notes', 'alert', 'news', 'actions'];
-        columnOrder = columnOrder.filter(k => columnasDef.find(c => c.key === k));
-        columnasDef.forEach(c => { if(!columnOrder.includes(c.key)) columnOrder.push(c.key); });
-        
-        let visibleCols = JSON.parse(store.getItem('visibleCols')) || ['visible', 'id', 'name', 'investor', 'session', 'system', 'zone', 'capital', 'risk', 'dailyLimit', 'modality', 'actual', 'alert', 'news', 'actions'];
-
-        // --- ORDEN DE TEXTOS EN GRÁFICO ---
-        let chartLabelsOrder = JSON.parse(store.getItem('chartLabelsOrder')) || [
-            'investor', 'alert', 'name', 'capital', 'cost', 'risk', 'risk_usd', 'status', 'date', 'url', 'notes'
-        ];
-        
-        if (!chartLabelsOrder.includes('modality')) {
-            chartLabelsOrder.push('modality');
-            store.setItem('chartLabelsOrder', JSON.stringify(chartLabelsOrder));
-        }
-
-        // --- DATOS ---
-        let cuentas = JSON.parse(store.getItem('misCuentasPro')) || [
-            { id: "1", visible: true, name: "FTMO", investor: "Andrés", platform: "MT5", session: "Tokio, Londres", system: "1", zone: "A", capital: 100000, cost: -510, risk: 1.25, dailyLimit: -5, startDate: "01/09/2024", lastActivity: "10/11/2026", modality: "Examen", status: "En curso ⏳", actual: -9.4, min: -10, max: 10, notes: "Fase 1/2", url: "", alert: "💻", news: true, dailyActual: 0, dailyOps: [] },
-            { id: "2", visible: true, name: "FTMO", investor: "Lucía", platform: "MT5", session: "Londres", system: "2", zone: "B", capital: 25000, cost: -250, risk: 1.25, dailyLimit: -5, startDate: "02/10/2024", lastActivity: "01/11/2026", modality: "Examen", status: "Aprobado ✅", actual: 10.0, min: -10, max: 10, notes: "Fase 1/2", url: "https://www.myfxbook.com", alert: "💻", news: false, dailyActual: 1.5, dailyOps: [1.5] },
-            { id: "3", visible: true, name: "Bullfy", investor: "Andrés", platform: "MT4", session: "Nueva York", system: "1", zone: "C", capital: 5000, cost: -100, risk: 1.0, dailyLimit: -4, startDate: "10/10/2026", lastActivity: "20/10/2026", modality: "Mixto", status: "Desaprobado ❌", actual: -3.0, min: -4, max: 8, notes: "Fase Única", url: "", alert: "💻", news: true, dailyActual: -0.5, dailyOps: [-0.5] },
-            { id: "4", visible: true, name: "Axi", investor: "Lucía", platform: "MT5", session: "Tokio", system: "3", zone: "D", capital: 10000, cost: 0, risk: 1.0, dailyLimit: null, startDate: "15/11/2026", lastActivity: "15/11/2026", modality: "Capital propio", status: "En curso ⏳", actual: 2.5, min: null, max: null, notes: "Ahorros", url: "", alert: "", news: false, dailyActual: 0, dailyOps: [] }
-        ];
-
-        // MIGRACIÓN DE DATOS
-        cuentas.forEach((c, index) => {
-            if (c.news === undefined) c.news = false;
-            if (c.dailyLimit === undefined) c.dailyLimit = null;
-            if (c.lastActivity === undefined) c.lastActivity = "";
-            if (c.alert === '⏰') c.alert = '💻'; 
-            if (c.dailyActual === undefined) c.dailyActual = 0;
-            if (c.id === undefined) c.id = String(index + 1);
-            if (c.platform === undefined) c.platform = "MT5";
-            if (c.session === undefined) c.session = "Tokio";
-            if (c.system === undefined) c.system = "1";
-            if (c.zone === undefined) c.zone = "A";
-            if (c.dailyOps === undefined) c.dailyOps = [];
-            if (c.order === undefined) c.order = index;
-            if (!c._uid) c._uid = Math.random().toString(36).substr(2, 9);
-        });
-
-        // --- UBICACIONES EN "HOY" (una cuenta puede tener varias: Sesión / Sistema / Zona) ---
-        function genId() { return Math.random().toString(36).substr(2, 9); }
-
-        function splitList(v, def) {
-            const a = String(v ?? '').split(',').map(x => x.trim()).filter(Boolean);
-            return a.length ? a : [def];
-        }
-
-        function buildPlacements(c) {
-            const out = [];
-            const base = Number(c.order) || 0;
-            splitList(c.session, 'Tokio').forEach(se =>
-                splitList(c.system, '1').forEach(sy =>
-                    splitList(c.zone, 'A').forEach(z =>
-                        out.push({ id: genId(), session: se, system: sy, zone: z, order: base }))));
-            return out;
-        }
-
-        function syncPlacementStrings(c) {
-            if (!Array.isArray(c.placements) || !c.placements.length) return;
-            const uniq = k => [...new Set(c.placements.map(p => p[k]))];
-            c.session = uniq('session').join(', ');
-            c.system = uniq('system').join(', ');
-            c.zone = uniq('zone').join(', ');
-        }
-
-        cuentas.forEach(c => {
-            if (!Array.isArray(c.placements) || !c.placements.length) c.placements = buildPlacements(c);
-            c.placements.forEach(p => { if (!p.id) p.id = genId(); });
-            syncPlacementStrings(c);
-        });
-
-        let empresas = JSON.parse(store.getItem('misEmpresas')) || [
-            { name: "FTMO", color: "#3182ce" },
-            { name: "Darwinex", color: "#4a5568" },
-            { name: "Axi", color: "#e53e3e" },
-            { name: "Bullfy", color: "#dd6b20" }
-        ];
-
-        let inversores = JSON.parse(store.getItem('misInversores')) || [
-            { name: "Usuario 1", avatar: "" },
-            { name: "Usuario 2", avatar: "" }
-        ];
-
-        let modalidades = JSON.parse(store.getItem('misModalidades')) || [
-            { name: "Examen", color: "#2d3748" },
-            { name: "Capital propio", color: "#fefcbf" },
-            { name: "Mixto", color: "#e9d8fd" }
-        ];
-
-        let plataformas = JSON.parse(store.getItem('misPlataformas')) || [
-            { name: "MT5" }, { name: "MT4" }, { name: "cTrader" }
-        ];
-
-        let colores = JSON.parse(store.getItem('misColores')) || { 
-            pos: "#38a169", neg: "#e53e3e", 
-            passed: "#a3e635", failed: "#7f1d1d"
-        };
-
-        let sessionColors = JSON.parse(store.getItem('sessionColors')) || {
-            "Tokio": "#e53e3e",
-            "Londres": "#3182ce",
-            "Nueva York": "#38a169"
-        };
-        let systemColors = JSON.parse(store.getItem('systemColors')) || {};
-        let zoneColors = JSON.parse(store.getItem('zoneColors')) || {};
-
-        let collapsedSessions = JSON.parse(store.getItem('collapsedSessions')) || {};
-
-        let chartLabels = JSON.parse(store.getItem('chartLabels')) || {
-            investor: true, name: true, capital: true, cost: true, risk: true, risk_usd: true, status: true, date: true, url: true, notes: true, alert: true, modality: false
-        };
-        if (chartLabels.modality === undefined) chartLabels.modality = false;
-
-        let chartFilters = { year: 'all', company: 'all', investor: 'all', modality: 'all', status: 'all' };
-        let barValueDisplay = store.getItem('barValueDisplay') || 'pct'; 
-        let isDarkMode = store.getItem('darkMode') === 'true';
-        let savedBgImage = store.getItem('bgImage') || 'https://raw.githubusercontent.com/aandresfx/portafolio/982689e9cb64e93a4624b0eaca9f3e0a1b6e6190/Fondo.jpg';
-        let overlayOpacity = parseInt(store.getItem('overlayOpacity') || 50);
-        let barGap = parseInt(store.getItem('barGap') || 25);
-        let chartFontSize = parseInt(store.getItem('chartFontSize') || 11);
-        
-        let currentSort = { key: null, dir: 'asc' };
-        let isDraggingColumn = false;
-        let tempAvatarBase64 = "";
-        let editingIndex = -1;
-        let isDailyEdit = false;
-        let showTable = store.getItem('showTable') !== 'false';
-        let showAlerts = store.getItem('showAlerts') === 'true';
-        let showMT5 = store.getItem('showMT5') === 'true'; // NUEVO ESTADO
-
-        function initUI() {
-            document.getElementById('color-pos').value = colores.pos;
-            document.getElementById('color-neg').value = colores.neg;
-            document.getElementById('color-passed').value = colores.passed;
-            document.getElementById('color-failed').value = colores.failed;
-
-            document.getElementById('bar-val-display').value = barValueDisplay;
-            document.getElementById('gap-slider').value = barGap;
-            document.documentElement.style.setProperty('--bar-gap', barGap + 'px');
-            
-            document.getElementById('font-size-slider').value = chartFontSize;
-            document.getElementById('font-size-val').innerText = chartFontSize;
-            document.documentElement.style.setProperty('--chart-label-size', chartFontSize + 'px');
-
-            document.getElementById('bg-opacity').value = overlayOpacity;
-            document.getElementById('opacity-val').innerText = overlayOpacity;
-            
-            if(isDarkMode) document.body.classList.add('dark-mode');
-
-            updateLayout();
-            renderCompanyList();
-            renderInvestorList();
-            renderModalityList();
-            renderPlatformList();
-            renderTableSettings();
-            renderChartLabelsMenu();
-            populateFilters();
-            renderAlertPanel(); 
-            
-            // Iniciamos la carga de MT5
-            fetchMT5Data();
-            setInterval(fetchMT5Data, 5000);
-        }
-        initUI();
-
-        function updateLayout() {
-            const container = document.getElementById('main-container');
-            const panelTabla = document.getElementById('panel-tabla');
-            const panelAlertas = document.getElementById('panel-alertas');
-            const panelMT5 = document.getElementById('panel-mt5');
-            
-            if (showTable) container.classList.add('show-table'); else container.classList.remove('show-table');
-            if (showAlerts) container.classList.add('show-alerts'); else container.classList.remove('show-alerts');
-            if (showMT5) container.classList.add('show-mt5'); else container.classList.remove('show-mt5');
-            
-            panelTabla.style.display = showTable ? 'flex' : 'none';
-            panelAlertas.style.display = showAlerts ? 'flex' : 'none';
-            panelMT5.style.display = showMT5 ? 'flex' : 'none';
-
-            document.getElementById('btn-toggle-table').classList.toggle('btn-inactive', !showTable);
-            document.getElementById('btn-toggle-alerts').classList.toggle('btn-inactive', !showAlerts);
-            document.getElementById('btn-toggle-mt5').classList.toggle('btn-inactive', !showMT5);
-            
-            store.setItem('showTable', showTable);
-            store.setItem('showAlerts', showAlerts);
-            store.setItem('showMT5', showMT5);
-        }
-
-        function toggleTable() { showTable = !showTable; updateLayout(); }
-        function toggleAlerts() { showAlerts = !showAlerts; updateLayout(); if(showAlerts) renderAlertPanel(); }
-        function toggleMT5() { showMT5 = !showMT5; updateLayout(); if(showMT5) fetchMT5Data(); }
-
-        // --- LÓGICA FIREBASE MT5 ---
-        const FIREBASE_URL = "https://c3mercadosevolutivos-default-rtdb.firebaseio.com/cuentas.json";
-
-        async function fetchMT5Data() {
-            const container = document.getElementById('mt5-list-container');
-            try {
-                const response = await fetch(FIREBASE_URL);
-                const data = await response.json();
-                
-                if (!data || Object.keys(data).length === 0) {
-                    container.innerHTML = '<div style="text-align:center; padding: 20px; font-size:11px; color:var(--text-muted);">No hay cuentas conectadas aún.</div>';
-                    return;
-                }
-
-                // Crear estructura similar al panel HOY
-                const treeContainer = document.createElement('div');
-                treeContainer.className = 'tree-container';
-
-                const sessionDiv = document.createElement('div');
-                sessionDiv.className = 'tree-session';
-                sessionDiv.style.borderLeft = `4px solid #3182ce`; // Azul para MT5
-
-                const sessionLabel = document.createElement('div');
-                sessionLabel.className = 'tree-session-label';
-                sessionLabel.style.background = hexToRgba('#3182ce', 0.28);
-                sessionLabel.innerHTML = `<span class="sess-title"><span class="sess-arrow">▾</span>CONECTADOS<span class="sess-count">${Object.keys(data).length}</span></span>`;
-                sessionDiv.appendChild(sessionLabel);
-
-                const systemsContainer = document.createElement('div');
-                systemsContainer.className = 'tree-systems';
-
-                const systemDiv = document.createElement('div');
-                systemDiv.className = 'tree-system';
-
-                const systemLabel = document.createElement('div');
-                systemLabel.className = 'tree-system-label';
-                systemLabel.innerHTML = 'A';
-                systemDiv.appendChild(systemLabel);
-
-                const zonesContainer = document.createElement('div');
-                zonesContainer.className = 'tree-zones';
-
-                const zoneDiv = document.createElement('div');
-                zoneDiv.className = 'tree-zone';
-
-                const zoneLabel = document.createElement('div');
-                zoneLabel.className = 'tree-zone-label';
-                zoneLabel.innerHTML = '1';
-                zoneDiv.appendChild(zoneLabel);
-
-                const accountsContainer = document.createElement('div');
-                accountsContainer.className = 'tree-accounts';
-
-                for (const key in data) {
-                    const item = data[key];
-                    const div = document.createElement('div');
-                    div.className = 'account-item';
-                    div.style.cursor = 'default';
-
-                    const actualVal = parseFloat(item.actual) || 0;
-                    const actualColor = actualVal > 0 ? colores.pos : (actualVal < 0 ? colores.neg : 'var(--text-muted)');
-                    const signoActual = actualVal >= 0 ? "+" : "";
-                    
-                    const badgeClass = item.estado === "Activo" ? "badge-activo" : "badge-inactivo";
-                    const badgeColor = item.estado === "Activo" ? "rgba(0, 200, 150, 0.2)" : "rgba(255, 75, 75, 0.2)";
-                    const badgeTextColor = item.estado === "Activo" ? colores.pos : colores.neg;
-
-                    div.innerHTML = `
-                        <div class="acc-avatar" style="background:#3182ce; color:white; border:none;">MT5</div>
-                        <span class="acc-name">${item.alias}</span>
-                        <span class="acc-cap">$${parseFloat(item.balance).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
-                        <span class="acc-actual" style="color:${actualColor}">${signoActual}${actualVal.toFixed(2)}</span>
-                        <span class="acc-mod" style="background:${badgeColor}; color:${badgeTextColor};">${item.estado}</span>
-                        
-                        <span style="color:var(--text-muted); font-size:9px;">SL:</span>
-                        <span class="acc-limit">${parseFloat(item.perdida).toFixed(2)}</span>
-                        
-                        <span style="color:var(--text-muted); font-size:9px;">TP:</span>
-                        <span class="acc-daily" style="background:rgba(0, 200, 150, 0.1); color:${colores.pos};">${parseFloat(item.ganancia).toFixed(2)}</span>
-                    `;
-                    accountsContainer.appendChild(div);
-                }
-
-                zoneDiv.appendChild(accountsContainer);
-                zonesContainer.appendChild(zoneDiv);
-                systemDiv.appendChild(zonesContainer);
-                systemsContainer.appendChild(systemDiv);
-                sessionDiv.appendChild(systemsContainer);
-                treeContainer.appendChild(sessionDiv);
-                
-                container.innerHTML = '';
-                container.appendChild(treeContainer);
-
-            } catch (error) {
-                console.error("Error Firebase:", error);
-                container.innerHTML = '<div style="text-align:center; padding: 20px; font-size:11px; color:#e53e3e;">Error al conectar con Firebase.</div>';
-            }
-        }
-
-        // --- EL RESTO DE TUS FUNCIONES ORIGINALES ---
-        function getDaysDiff(dateStr) { /* ... */ }
-        function getSessionColor(name) { return sessionColors[name] || '#718096'; }
-        function cambiarColorSesion(name, color) { /* ... */ }
-        function pintarEtiqueta(el, nombre, mapa, onColor) { /* ... */ }
-        function cambiarColorSistema(n, c) { /* ... */ }
-        function cambiarColorZona(n, c) { /* ... */ }
-        function hexToRgba(hex, alpha) {
-            if(!hex || hex.indexOf('#') !== 0) return `rgba(49, 130, 206, ${alpha})`;
-            const r = parseInt(hex.substr(1, 2), 16);
-            const g = parseInt(hex.substr(3, 2), 16);
-            const b = parseInt(hex.substr(5, 2), 16);
-            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-        }
-
-        function toggleSession(session) {
-            collapsedSessions[session] = !collapsedSessions[session];
-            store.setItem('collapsedSessions', JSON.stringify(collapsedSessions));
-            renderAlertPanel();
-        }
-
-        function toggleAllSessions() {
-            const sessions = [...new Set(cuentas.filter(c => c.alert === '💻').flatMap(c => (c.placements || []).map(p => p.session)))];
-            const anyExpanded = sessions.some(se => !collapsedSessions[se]);
-            sessions.forEach(se => { collapsedSessions[se] = anyExpanded; });
-            store.setItem('collapsedSessions', JSON.stringify(collapsedSessions));
-            renderAlertPanel();
-        }
-
-        function sortSessions(a, b) {
-            const order = ['sidney', 'sídney', 'sydney', 'tokio', 'tokyo', 'londres', 'london', 'nueva york', 'new york'];
-            const ia = order.indexOf(normKey(a)), ib = order.indexOf(normKey(b));
-            const ra = ia === -1 ? 999 : ia, rb = ib === -1 ? 999 : ib;
-            if (ra !== rb) return ra - rb;
-            return String(a).localeCompare(String(b), 'es');
-        }
-        function naturalSort(a, b) { return String(a).localeCompare(String(b), 'es', { numeric: true }); }
-
-        // NOTA: Se omite el resto del código de funciones de tu archivo original para no hacer esto interminable.
-        // Simplemente debes copiar y pegar desde tu bloque original "function renderAlertPanel()" hasta el final.
-        // Asegúrate de conservar TODAS las funciones originales (renderTabla, renderGrafico, etc.) debajo de las que te puse aquí.
-        
-    </script>
-
-    <!-- Como el código completo es gigantesco, asegúrate de conservar el resto de tu <script> original aquí abajo -->
-    <script>
-        // AQUÍ VA EL RESTO DE TU SCRIPT ORIGINAL (renderAlertPanel, renderGrafico, etc.)
-        // He mantenido toda la parte superior y añadido la lógica MT5.
-        // Solo pega tu código original desde "function renderAlertPanel() {" hasta el final.
+        // Inicio
+        fetchMT5Data();
+        setInterval(fetchMT5Data, 5000);
     </script>
 </body>
 </html>
