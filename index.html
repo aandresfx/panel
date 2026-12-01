@@ -11,7 +11,7 @@
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --border: #334155;
-            --green: #22c55e;
+            --green: #10b981;
             --red: #ef4444;
             --blue: #3b82f6;
         }
@@ -21,7 +21,7 @@
             color: var(--text-main);
             font-family: 'Segoe UI', system-ui, sans-serif;
             margin: 0;
-            padding: 20px;
+            padding: 10px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -30,43 +30,41 @@
 
         .header-container {
             width: 100%;
-            max-width: 700px;
+            max-width: 950px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 15px;
         }
 
-        h2 { margin: 0; font-size: 18px; letter-spacing: 1px; color: #fff; }
+        h2 { margin: 0; font-size: 16px; letter-spacing: 1px; }
 
         .btn-pip {
             background-color: var(--blue);
             color: white;
             border: none;
-            padding: 8px 16px;
+            padding: 6px 12px;
             border-radius: 6px;
             cursor: pointer;
             font-weight: bold;
-            font-size: 12px;
-            transition: 0.2s;
+            font-size: 11px;
         }
-        .btn-pip:hover { background-color: #2563eb; }
 
         .panel {
             background-color: var(--bg-card);
-            border-radius: 12px;
+            border-radius: 8px;
             width: 100%;
-            max-width: 700px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            max-width: 950px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
             border: 1px solid var(--border);
             overflow: hidden;
         }
 
         .panel-header {
             background-color: #0f172a;
-            padding: 12px 20px;
+            padding: 8px 15px;
             font-weight: bold;
-            font-size: 13px;
+            font-size: 11px;
             display: flex;
             justify-content: space-between;
             border-bottom: 1px solid var(--border);
@@ -74,58 +72,60 @@
         }
 
         .accounts-list {
-            padding: 10px;
+            padding: 6px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 4px;
         }
 
-        /* DISEÑO DE LA FILA (Igual a tu imagen) */
+        /* DISEÑO ULTRA COMPACTO */
         .account-row {
             display: flex;
             align-items: center;
-            gap: 12px;
-            padding: 10px 15px;
+            padding: 4px 10px;
             background-color: #0f172a;
             border: 1px solid var(--border);
-            border-radius: 8px;
-            border-left: 4px solid var(--border); /* Color dinámico según P/L */
+            border-radius: 6px;
+            border-left: 3px solid var(--border);
+            font-size: 12px;
+            gap: 12px;
         }
 
         .avatar {
-            width: 32px;
-            height: 32px;
+            width: 24px;
+            height: 24px;
             border-radius: 50%;
             background-color: var(--border);
             display: flex;
             align-items: center;
             justify-content: center;
+            font-size: 11px;
             font-weight: bold;
-            font-size: 14px;
             overflow: hidden;
             flex-shrink: 0;
         }
         .avatar img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* Cajita verde/azul del nombre */
         .name-badge {
             background-color: var(--green);
             color: #000;
             font-weight: 800;
-            font-size: 13px;
-            padding: 3px 8px;
-            border-radius: 4px;
-            min-width: 80px;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            min-width: 70px;
             text-align: center;
         }
 
-        .balance { color: var(--text-muted); font-weight: 600; font-size: 13px; min-width: 90px; }
+        .balance { color: var(--text-muted); font-weight: 600; font-size: 11px; min-width: 80px; }
         
-        .pl { font-weight: 800; font-size: 14px; margin-left: auto; }
-        .pl.verde { color: var(--green); }
-        .pl.rojo { color: var(--red); }
+        .pl-pct { font-weight: bold; font-size: 12px; min-width: 60px; }
+        .pl-pct.verde { color: var(--green); }
+        .pl-pct.rojo { color: var(--red); }
+
+        .pl-usd { font-weight: bold; font-size: 11px; min-width: 60px; color: var(--text-main); }
         
-        .sl-tp { display: flex; gap: 10px; font-size: 11px; color: var(--text-muted); margin-left: 20px;}
+        .sl-tp { display: flex; gap: 8px; font-size: 10px; color: var(--text-muted); margin-left: auto; margin-right: 15px;}
         .val-sl { color: var(--red); font-weight: bold; }
         .val-tp { color: var(--green); font-weight: bold; }
 
@@ -133,11 +133,10 @@
             background: transparent;
             border: 1px solid var(--border);
             color: var(--text-muted);
-            border-radius: 4px;
+            border-radius: 3px;
             cursor: pointer;
-            padding: 4px 8px;
-            font-size: 11px;
-            margin-left: 10px;
+            padding: 2px 6px;
+            font-size: 10px;
         }
         .btn-edit:hover { background: var(--border); color: white; }
 
@@ -154,28 +153,37 @@
         .modal-content {
             background: var(--bg-card);
             padding: 20px;
-            border-radius: 10px;
-            width: 300px;
+            border-radius: 8px;
+            width: 320px;
             border: 1px solid var(--border);
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 10px;
         }
-        .modal-content input {
-            padding: 8px;
+        .modal-content input[type="text"] {
+            padding: 6px;
             border-radius: 4px;
             border: 1px solid var(--border);
             background: var(--bg-main);
             color: white;
+            font-size: 12px;
         }
-        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
-        .btn-save { background: var(--green); color: #000; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; }
-        .btn-cancel { background: var(--red); color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+        .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 5px; }
+        .btn-save { background: var(--green); color: #000; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 12px;}
+        .btn-cancel { background: var(--red); color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px;}
 
-        /* Estilos para ventana flotante PiP */
-        body.pip-mode { padding: 0; background-color: #0f172a; }
+        /* Preview Avatar Modal */
+        .avatar-preview-container {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 5px;
+        }
+        #avatar-preview {
+            width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--border); display: none;
+        }
+
+        /* PiP Mode */
+        body.pip-mode { padding: 0; }
         body.pip-mode .header-container { display: none; }
-        body.pip-mode .panel { max-width: 100%; border-radius: 0; border: none; box-shadow: none; height: 100vh; display: flex; flex-direction: column;}
+        body.pip-mode .panel { max-width: 100%; border-radius: 0; border: none; height: 100vh; display: flex; flex-direction: column;}
         body.pip-mode .accounts-list { overflow-y: auto; flex-grow: 1; }
     </style>
 </head>
@@ -200,13 +208,16 @@
     <!-- Modal Editar -->
     <div class="modal" id="editModal">
         <div class="modal-content">
-            <h3 style="margin:0; font-size:14px; color:var(--blue);">Editar: <span id="modal-alias"></span></h3>
+            <h3 style="margin:0; font-size:13px; color:var(--blue);">Vincular: <span id="modal-alias"></span></h3>
             
-            <label style="font-size:11px; color:var(--text-muted);">Nombre a mostrar:</label>
+            <label style="font-size:10px; color:var(--text-muted);">Nombre en el panel:</label>
             <input type="text" id="input-custom-name" placeholder="Ej: Moneta">
 
-            <label style="font-size:11px; color:var(--text-muted);">URL del Avatar (Foto):</label>
-            <input type="text" id="input-avatar-url" placeholder="https://...">
+            <label style="font-size:10px; color:var(--text-muted);">Foto de perfil:</label>
+            <div class="avatar-preview-container">
+                <img id="avatar-preview" src="">
+                <input type="file" id="input-avatar-file" accept="image/*" style="font-size:10px; color:white;">
+            </div>
 
             <div class="modal-actions">
                 <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
@@ -218,8 +229,8 @@
     <script>
         const FIREBASE_URL = "https://c3mercadosevolutivos-default-rtdb.firebaseio.com/cuentas.json";
         let editingAlias = "";
+        let tempAvatarBase64 = "";
 
-        // Guardar configuración visual en el navegador
         function getCustomizations() { return JSON.parse(localStorage.getItem('mt5_customizations')) || {}; }
         function saveCustomizations(data) { localStorage.setItem('mt5_customizations', JSON.stringify(data)); }
 
@@ -233,7 +244,7 @@
                 const data = await response.json();
                 
                 if (!data || Object.keys(data).length === 0) {
-                    listEl.innerHTML = '<div style="text-align:center; padding: 20px; color:var(--text-muted); font-size:12px;">No hay EAs enviando datos.</div>';
+                    listEl.innerHTML = '<div style="text-align:center; padding: 10px; color:var(--text-muted); font-size:11px;">No hay EAs enviando datos.</div>';
                     statusEl.innerText = "Desconectado";
                     statusEl.style.color = "var(--red)";
                     return;
@@ -248,42 +259,48 @@
                     const acc = data[alias];
                     const custom = customData[alias] || { name: acc.alias, avatar: "" };
                     
-                    // Formateo de números
-                    const balance = parseFloat(acc.balance || 0).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    const balance = parseFloat(acc.balance || 0);
+                    const equity = parseFloat(acc.equity || 0);
+                    const initial = parseFloat(acc.initial_balance || balance); // Fallback
+                    
                     const perdida = Math.abs(parseFloat(acc.perdida || 0)).toFixed(2);
                     const ganancia = Math.abs(parseFloat(acc.ganancia || 0)).toFixed(2);
                     
-                    const actualNum = parseFloat(acc.actual || 0);
-                    const isProfitable = actualNum >= 0;
+                    // CÁLCULO DEL PORCENTAJE
+                    let pct = 0;
+                    if (initial > 0) {
+                        pct = ((equity - initial) / initial) * 100;
+                    }
+                    
+                    const isProfitable = pct >= 0;
                     const colorClass = isProfitable ? "verde" : "rojo";
+                    const borderColor = isProfitable ? "var(--green)" : "var(--red)";
                     const signo = isProfitable ? "+" : "";
                     
-                    // Color del borde izquierdo
-                    const borderColor = isProfitable ? "var(--green)" : "var(--red)";
+                    // Formateo
+                    const fmtBalance = balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    const fmtPct = signo + pct.toFixed(1) + "%";
+                    const fmtUsd = signo + "$" + Math.abs(equity - initial).toFixed(2);
 
-                    // Avatar
-                    let avatarHtml = custom.avatar 
-                        ? `<img src="${custom.avatar}" alt="Avatar">` 
-                        : custom.name.charAt(0).toUpperCase();
+                    let avatarHtml = custom.avatar ? `<img src="${custom.avatar}">` : custom.name.charAt(0).toUpperCase();
 
-                    // Si está libre, no mostramos SL/TP
                     const isActive = acc.estado === "Activo";
                     const slTpHtml = isActive 
                         ? `<div class="sl-tp"><div>SL: <span class="val-sl">-$${perdida}</span></div><div>TP: <span class="val-tp">+$${ganancia}</span></div></div>`
-                        : `<div class="sl-tp" style="color:var(--text-muted)">Sin operaciones abiertas</div>`;
+                        : `<div class="sl-tp" style="font-style:italic;">Libre</div>`;
 
                     html += `
                         <div class="account-row" style="border-left-color: ${borderColor};">
                             <div class="avatar">${avatarHtml}</div>
                             <div class="name-badge">${custom.name}</div>
-                            <div class="balance">$${balance}</div>
-                            <div class="pl ${colorClass}">${signo}$${actualNum.toFixed(2)}</div>
+                            <div class="balance">$${fmtBalance}</div>
+                            <div class="pl-pct ${colorClass}">${fmtPct}</div>
+                            <div class="pl-usd">${fmtUsd}</div>
                             ${slTpHtml}
                             <button class="btn-edit" onclick="openModal('${alias}', '${custom.name}', '${custom.avatar}')">✏️</button>
                         </div>
                     `;
                 }
-
                 listEl.innerHTML = html;
 
             } catch (error) {
@@ -293,14 +310,40 @@
             }
         }
 
-        // --- MODAL ---
+        // --- MODAL CON SUBIDA DE ARCHIVO ---
         function openModal(alias, currentName, currentAvatar) {
             editingAlias = alias;
             document.getElementById('modal-alias').innerText = alias;
             document.getElementById('input-custom-name').value = currentName;
-            document.getElementById('input-avatar-url').value = currentAvatar;
+            
+            tempAvatarBase64 = currentAvatar || "";
+            
+            const previewImg = document.getElementById('avatar-preview');
+            if (tempAvatarBase64) {
+                previewImg.src = tempAvatarBase64;
+                previewImg.style.display = 'block';
+            } else {
+                previewImg.style.display = 'none';
+            }
+            
+            document.getElementById('input-avatar-file').value = "";
             document.getElementById('editModal').style.display = 'flex';
         }
+
+        // Leer archivo de imagen y convertir a Base64
+        document.getElementById('input-avatar-file').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    tempAvatarBase64 = event.target.result;
+                    const previewImg = document.getElementById('avatar-preview');
+                    previewImg.src = tempAvatarBase64;
+                    previewImg.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
 
         function closeModal() {
             document.getElementById('editModal').style.display = 'none';
@@ -308,12 +351,10 @@
 
         function saveCustomData() {
             const newName = document.getElementById('input-custom-name').value.trim();
-            const newAvatar = document.getElementById('input-avatar-url').value.trim();
-            
             if (!newName) { alert("El nombre no puede estar vacío."); return; }
 
             const customData = getCustomizations();
-            customData[editingAlias] = { name: newName, avatar: newAvatar };
+            customData[editingAlias] = { name: newName, avatar: tempAvatarBase64 };
             saveCustomizations(customData);
 
             closeModal();
@@ -327,7 +368,7 @@
                 return;
             }
             try {
-                const pipWindow = await documentPictureInPicture.requestWindow({ width: 750, height: 400 });
+                const pipWindow = await documentPictureInPicture.requestWindow({ width: 950, height: 300 });
                 const styleLink = document.createElement('style');
                 styleLink.textContent = document.querySelector('style').textContent;
                 pipWindow.document.head.appendChild(styleLink);
