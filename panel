@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radar de Cuentas MT5</title>
+    <style>
+        :root {
+            --bg-main: #121212;
+            --bg-card: #1e1e1e;
+            --bg-header: #2d2d2d;
+            --text-main: #e0e0e0;
+            --text-muted: #888;
+            --green: #00c896;
+            --red: #ff4b4b;
+            --blue: #2962ff;
+            --border: #333;
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header-container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .btn-pip {
+            background-color: var(--blue);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .btn-pip:hover { background-color: #1e4bd8; }
+        
+        .panel {
+            background-color: var(--bg-card);
+            border-radius: 10px;
+            overflow: hidden;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+        }
+        .panel-header {
+            background-color: var(--bg-header);
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        th {
+            color: var(--text-muted);
+            font-weight: normal;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: rgba(255,255,255,0.02); }
+        
+        .alias { font-weight: bold; font-size: 16px; }
+        .balance { color: var(--text-muted); }
+        .verde { color: var(--green); font-weight: bold; }
+        .rojo { color: var(--red); font-weight: bold; }
+        .badge {
+            background-color: var(--bg-header);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .badge-activo { background-color: rgba(0, 200, 150, 0.2); color: var(--green); }
+        .badge-inactivo { background-color: rgba(255, 75, 75, 0.2); color: var(--red); }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <h2 style="margin: 0;">Radar de Cuentas</h2>
+        <button class="btn-pip" id="pipBtn">📌 Abrir Ventana Flotante</button>
+    </div>
+
+    <div class="panel" id="panelPrincipal">
+        <div class="panel-header">
+            <span>📊 Monitoreo en Vivo</span>
+        </div>
+        <table id="tablaDatos">
+            <thead>
+                <tr>
+                    <th>Cuenta / Alias</th>
+                    <th>Balance</th>
+                    <th>Pérdida (SL)</th>
+                    <th>Ganancia (TP)</th>
+                    <th>P/L Actual</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="cuerpoTabla">
+                <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">Esperando datos de MT5...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // TU URL DE FIREBASE (Asegúrate de que termine en /cuentas.json)
+        const FIREBASE_URL = "https://c3mercadosevolutivos-default-rtdb.firebaseio.com/cuentas.json";
+
+        async function actualizarDatos() {
+            try {
+                const response = await fetch(FIREBASE_URL);
+                const cuentas = await response.json();
+                
+                const tbody = document.getElementById("cuerpoTabla");
+                
+                if (!cuentas || Object.keys(cuentas).length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No hay cuentas conectadas aún.</td></tr>`;
+                    return;
+                }
+
+                let html = "";
+                for (const key in cuentas) {
+                    const data = cuentas[key];
+                    const pActual = parseFloat(data.actual) || 0;
+                    const claseActual = pActual >= 0 ? "verde" : "rojo";
+                    const signoActual = pActual >= 0 ? "+" : "";
+                    
+                    const isActivo = data.estado === "Activo";
+                    const badgeClass = isActivo ? "badge-activo" : "badge-inactivo";
+                    
+                    // Formatear números
+                    const balance = parseFloat(data.balance).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    const perdida = parseFloat(data.perdida).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    const ganancia = parseFloat(data.ganancia).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+                    html += `
+                        <tr>
+                            <td class="alias">${data.alias}</td>
+                            <td class="balance">$${balance}</td>
+                            <td class="rojo">${perdida}</td>
+                            <td class="verde">${ganancia}</td>
+                            <td class="${claseActual}">${signoActual}${pActual.toFixed(2)}</td>
+                            <td><span class="badge ${badgeClass}">${data.estado}</span></td>
+                        </tr>
+                    `;
+                }
+                tbody.innerHTML = html;
+            } catch (error) {
+                console.error("Error leyendo Firebase:", error);
+            }
+        }
+
+        // Actualizar cada 5 segundos
+        setInterval(actualizarDatos, 5000);
+        actualizarDatos();
+
+        // Lógica de Ventana Flotante (Picture-in-Picture)
+        const pipBtn = document.getElementById('pipBtn');
+        pipBtn.addEventListener('click', async () => {
+            if (!('documentPictureInPicture' in window)) {
+                alert("Tu navegador no soporta Picture-in-Picture. Usa Chrome o Edge actualizado.");
+                return;
+            }
+            try {
+                const pipWindow = await documentPictureInPicture.requestWindow({
+                    width: 850,
+                    height: 300,
+                });
+
+                // Copiar estilos a la ventana flotante
+                const style = document.createElement('style');
+                style.textContent = document.querySelector('style').textContent;
+                pipWindow.document.head.appendChild(style);
+
+                // Mover el panel a la ventana flotante
+                const panel = document.getElementById('panelPrincipal');
+                pipWindow.document.body.appendChild(panel);
+                pipWindow.document.body.style.backgroundColor = '#121212';
+                pipWindow.document.body.style.padding = '0';
+
+                // Devolver el panel al cerrar la ventana flotante
+                pipWindow.addEventListener('pagehide', () => {
+                    document.body.appendChild(panel);
+                    document.body.style.padding = '20px';
+                });
+            } catch (err) {
+                console.error(err);
+            }
+        });
+    </script>
+</body>
+</html>
