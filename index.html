@@ -202,8 +202,8 @@ body {
     flex:1;
     height:10px;
     border-radius:6px;
-    background:#000;
-    border:1px solid var(--border);
+    background:rgba(148,163,184,.22);
+    border:0;
     overflow:hidden;
 }
 
@@ -654,7 +654,7 @@ function buildProgress(performance,goalRaw,limitRaw) {
         : 0;
 
     return `
-    <div class="progress" title="Actual: ${formatPercent(performance)}">
+    <div class="progress" title="Balance cerrado: ${formatPercent(performance)}">
         <span class="plim neg">${limit ? "-" + limit + "%" : "—"}</span>
         <div class="pbar">
             <div class="pfill-loss" style="width:${loss}%"></div>
@@ -692,7 +692,7 @@ function refreshDerived(row,alias) {
     const equity = toNumber(acc.equity);
     const initial = toNumber(acc.initial_balance) || balance;
 
-    const performance = getPercent(equity - initial,initial);
+    const performance = getPercent(balance - initial,initial);
 
     const objective = calculateObjective(
         initial,
@@ -733,7 +733,8 @@ function renderAccount(alias,acc,custom) {
     const equity = toNumber(acc.equity);
     const initial = toNumber(acc.initial_balance) || balance;
 
-    const performance = getPercent(equity - initial,initial);
+    // Rentabilidad cerrada: solo el balance, sin el flotante.
+    const performance = getPercent(balance - initial,initial);
 
     const floating = equity - balance;
     const floatingPct = getPercent(floating,initial);
