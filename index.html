@@ -65,7 +65,7 @@ body {
 .table-scroll { width:100%; overflow-x:auto; }
 
 .table-content {
-    min-width:1800px;
+    min-width:1760px;
     padding:8px;
 }
 
@@ -76,19 +76,21 @@ body {
         30px      /* avatar */
         100px     /* cuenta */
         85px      /* instrumento */
-        105px     /* balance */
-        65px      /* % */
-        100px     /* actual USD */
-        65px      /* actual % */
-        100px     /* pérdida USD */
-        65px      /* pérdida % */
-        100px     /* ganancia USD */
-        65px      /* ganancia % */
-        75px      /* R:R */
-        75px      /* objetivo */
-        75px      /* límite */
-        80px      /* restante % */
-        100px     /* restante USD */
+        80px      /* hoy USD */
+        60px      /* hoy % */
+        90px      /* balance */
+        60px      /* balance % */
+        85px      /* actual USD */
+        60px      /* actual % */
+        85px      /* pérdida USD */
+        60px      /* pérdida % */
+        85px      /* ganancia USD */
+        60px      /* ganancia % */
+        60px      /* R:R */
+        70px      /* objetivo */
+        70px      /* límite */
+        85px      /* restante USD */
+        65px      /* restante % */
         240px     /* progreso */
         32px;     /* ajustes */
     align-items:center;
@@ -391,19 +393,21 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
                 <span></span>
                 <span>Cuenta</span>
                 <span>Instrumento</span>
+                <span>Hoy</span>
+                <span>%</span>
                 <span>Balance</span>
                 <span>%</span>
-                <span>Actual USD</span>
-                <span>Actual %</span>
-                <span>Pérdida USD</span>
-                <span>Pérdida %</span>
-                <span>Ganancia USD</span>
-                <span>Ganancia %</span>
+                <span>Actual</span>
+                <span>%</span>
+                <span>Pérdida</span>
+                <span>%</span>
+                <span>Ganancia</span>
+                <span>%</span>
                 <span>R:R</span>
                 <span>Objetivo</span>
                 <span>Límite</span>
-                <span>Restante %</span>
-                <span>Restante USD</span>
+                <span>Restante</span>
+                <span>%</span>
                 <span>Progreso</span>
                 <button class="settings-button" id="settingsBtn"
                         type="button" title="Configuración visual">⚙</button>
@@ -855,6 +859,11 @@ function renderAccount(alias,acc,custom) {
         : equity - balance;
 
     const instrument = isActive(acc) && acc.simbolo ? acc.simbolo : "—";
+
+    // Resultado cerrado del día que calcula el EA (campo "hoy").
+    const hasToday = acc.hoy !== undefined && acc.hoy !== null && acc.hoy !== "";
+    const today = hasToday ? toNumber(acc.hoy) : 0;
+    const todayPct = getPercent(today,initial);
     const floatingPct = getPercent(floating,initial);
 
     const possibleLoss = Math.abs(toNumber(acc.perdida));
@@ -906,6 +915,14 @@ function renderAccount(alias,acc,custom) {
             ${escapeHtml(instrument)}
         </div>
 
+        <div class="value ${hasToday ? valueClass(today) : "neutral"}">
+            ${hasToday ? formatSignedMoney(today) : "—"}
+        </div>
+
+        <div class="value ${hasToday ? valueClass(todayPct) : "neutral"}">
+            ${hasToday ? formatPercent(todayPct) : "—"}
+        </div>
+
         <div class="balance">${formatMoney(balance)}</div>
 
         <div class="value ${valueClass(performance)}">
@@ -946,12 +963,12 @@ function renderAccount(alias,acc,custom) {
                placeholder="%"
                title="Pérdida máxima permitida">
 
-        <div class="value rem-pct ${remainingPct !== null ? "positive" : "neutral"}">
-            ${remainingPct !== null ? remainingPct.toFixed(2) + "%" : "—"}
-        </div>
-
         <div class="value rem-usd ${remainingUSD !== null ? "positive" : "neutral"}">
             ${remainingUSD !== null ? formatMoney(remainingUSD) : "—"}
+        </div>
+
+        <div class="value rem-pct ${remainingPct !== null ? "positive" : "neutral"}">
+            ${remainingPct !== null ? remainingPct.toFixed(2) + "%" : "—"}
         </div>
 
         <div class="progress-cell">
@@ -1375,7 +1392,7 @@ getElement("pipBtn").addEventListener("click",async () => {
     try {
 
         pipWindow = await documentPictureInPicture.requestWindow({
-            width:1850,
+            width:1800,
             height:190
         });
 
