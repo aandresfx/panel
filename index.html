@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -34,7 +33,7 @@ body {
 
 .header-container {
     width:100%;
-    max-width:1600px;
+    max-width:1800px;
     display:flex;
     justify-content:flex-end;
     margin-bottom:15px;
@@ -55,19 +54,16 @@ body {
     background:var(--bg-card);
     border-radius:8px;
     width:100%;
-    max-width:1600px;
+    max-width:1800px;
     box-shadow:0 4px 15px rgba(0,0,0,.5);
     border:1px solid var(--border);
     overflow:hidden;
 }
 
-.table-scroll {
-    width:100%;
-    overflow-x:auto;
-}
+.table-scroll { width:100%; overflow-x:auto; }
 
 .table-content {
-    min-width:1500px;
+    min-width:1700px;
     padding:8px;
 }
 
@@ -75,21 +71,23 @@ body {
 .account-row {
     display:grid;
     grid-template-columns:
-        30px
-        100px
-        105px
-        65px
-        100px
-        65px
-        100px
-        65px
-        100px
-        65px
-        75px
-        75px
-        80px
-        100px
-        32px;
+        30px      /* avatar */
+        100px     /* cuenta */
+        105px     /* balance */
+        65px      /* % */
+        100px     /* actual USD */
+        65px      /* actual % */
+        100px     /* pérdida USD */
+        65px      /* pérdida % */
+        100px     /* ganancia USD */
+        65px      /* ganancia % */
+        75px      /* R:R */
+        75px      /* objetivo */
+        75px      /* límite */
+        80px      /* restante % */
+        100px     /* restante USD */
+        240px     /* progreso */
+        32px;     /* ajustes */
     align-items:center;
     column-gap:8px;
 }
@@ -130,16 +128,8 @@ body {
     transition:transform .15s,border-color .15s;
 }
 
-.avatar:hover {
-    transform:scale(1.08);
-    border-color:var(--blue);
-}
-
-.avatar img {
-    width:100%;
-    height:100%;
-    object-fit:cover;
-}
+.avatar:hover { transform:scale(1.08); border-color:var(--blue); }
+.avatar img { width:100%; height:100%; object-fit:cover; }
 
 .name-badge {
     display:block;
@@ -162,11 +152,7 @@ body {
     white-space:nowrap;
 }
 
-.value {
-    font-weight:bold;
-    font-size:11px;
-    white-space:nowrap;
-}
+.value { font-weight:bold; font-size:11px; white-space:nowrap; }
 
 .positive { color:var(--green); }
 .negative { color:var(--red); }
@@ -185,13 +171,61 @@ body {
     outline:none;
 }
 
-.objective-input:focus {
-    border-color:var(--blue);
-}
+.objective-input:focus { border-color:var(--blue); }
 
 .objective-input::placeholder {
     color:var(--text-muted);
     font-weight:normal;
+}
+
+/* Barra de progreso: 0% al centro, límite a la izquierda, objetivo a la derecha */
+
+.progress {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    width:100%;
+}
+
+.plim {
+    font-size:9px;
+    font-weight:bold;
+    white-space:nowrap;
+    min-width:32px;
+}
+
+.plim.neg { color:var(--red); text-align:right; }
+.plim.pos { color:var(--green); }
+
+.pbar {
+    position:relative;
+    flex:1;
+    height:10px;
+    border-radius:6px;
+    background:#000;
+    border:1px solid var(--border);
+    overflow:hidden;
+}
+
+.pfill-loss,
+.pfill-gain {
+    position:absolute;
+    top:0;
+    bottom:0;
+    transition:width .4s ease;
+}
+
+.pfill-loss { right:50%; background:var(--red); }
+.pfill-gain { left:50%; background:var(--green); }
+
+.pmid {
+    position:absolute;
+    left:50%;
+    top:0;
+    bottom:0;
+    width:2px;
+    margin-left:-1px;
+    background:var(--text-muted);
 }
 
 .settings-button {
@@ -208,10 +242,7 @@ body {
     font-size:15px;
 }
 
-.settings-button:hover {
-    background:var(--border);
-    color:white;
-}
+.settings-button:hover { background:var(--border); color:white; }
 
 .empty-state {
     text-align:center;
@@ -257,11 +288,7 @@ body {
     width:100%;
 }
 
-.color-picker-row {
-    display:flex;
-    align-items:center;
-    gap:10px;
-}
+.color-picker-row { display:flex; align-items:center; gap:10px; }
 
 .color-picker-row input[type="color"] {
     width:42px;
@@ -301,11 +328,7 @@ body {
     font-size:12px;
 }
 
-.avatar-preview-container {
-    display:flex;
-    align-items:center;
-    gap:10px;
-}
+.avatar-preview-container { display:flex; align-items:center; gap:10px; }
 
 #avatar-preview {
     width:40px;
@@ -324,14 +347,8 @@ body {
 
 /* Picture in Picture */
 
-body.pip-mode {
-    padding:0;
-    min-height:100vh;
-}
-
-body.pip-mode .header-container {
-    display:none;
-}
+body.pip-mode { padding:0; min-height:100vh; }
+body.pip-mode .header-container { display:none; }
 
 body.pip-mode .panel {
     max-width:100%;
@@ -343,20 +360,14 @@ body.pip-mode .panel {
     flex-direction:column;
 }
 
-body.pip-mode .table-scroll {
-    overflow:auto;
-    flex-grow:1;
-}
-
+body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
 </style>
 </head>
 
 <body>
 
 <div class="header-container">
-    <button class="btn-pip" id="pipBtn">
-        📌 Abrir Ventana Flotante
-    </button>
+    <button class="btn-pip" id="pipBtn">📌 Abrir Ventana Flotante</button>
 </div>
 
 <div class="panel" id="mainPanel">
@@ -376,8 +387,10 @@ body.pip-mode .table-scroll {
                 <span>Ganancia %</span>
                 <span>R:R</span>
                 <span>Objetivo</span>
+                <span>Límite</span>
                 <span>Restante %</span>
                 <span>Restante USD</span>
+                <span>Progreso</span>
                 <button class="settings-button" id="settingsBtn"
                         type="button" title="Configuración visual">⚙</button>
             </div>
@@ -399,33 +412,20 @@ body.pip-mode .table-scroll {
             Editar cuenta: <span id="modal-alias"></span>
         </h3>
 
-        <label style="font-size:10px;color:var(--text-muted)">
-            Nombre en el panel:
-        </label>
+        <label style="font-size:10px;color:var(--text-muted)">Nombre en el panel:</label>
+        <input type="text" id="input-custom-name" placeholder="Ej: Moneta" maxlength="40">
 
-        <input type="text" id="input-custom-name"
-               placeholder="Ej: Moneta" maxlength="40">
-
-        <label style="font-size:10px;color:var(--text-muted)">
-            Color de fondo del nombre:
-        </label>
-
+        <label style="font-size:10px;color:var(--text-muted)">Color de fondo del nombre:</label>
         <div class="color-picker-row">
             <input type="color" id="input-name-color" value="#10b981">
             <span id="color-preview-name" class="name-badge"
-                  style="background:#10b981;max-width:150px">
-                Vista previa
-            </span>
+                  style="background:#10b981;max-width:150px">Vista previa</span>
         </div>
 
-        <label style="font-size:10px;color:var(--text-muted)">
-            Foto de perfil:
-        </label>
-
+        <label style="font-size:10px;color:var(--text-muted)">Foto de perfil:</label>
         <div class="avatar-preview-container">
             <img id="avatar-preview" src="" alt="Vista previa">
-            <input type="file" id="input-avatar-file"
-                   accept="image/*"
+            <input type="file" id="input-avatar-file" accept="image/*"
                    style="font-size:10px;color:white;max-width:220px">
         </div>
 
@@ -442,28 +442,20 @@ body.pip-mode .table-scroll {
 <div class="modal" id="settingsModal">
     <div class="modal-content">
 
-        <h3 style="margin:0;font-size:13px;color:var(--blue)">
-            Configuración visual
-        </h3>
+        <h3 style="margin:0;font-size:13px;color:var(--blue)">Configuración visual</h3>
 
         <p class="config-description">
             Estos colores se aplicarán al panel y también a la ventana flotante.
             Los cambios quedarán guardados en este navegador.
         </p>
 
-        <label style="font-size:10px;color:var(--text-muted)">
-            Color del fondo general:
-        </label>
-
+        <label style="font-size:10px;color:var(--text-muted)">Color del fondo general:</label>
         <div class="color-picker-row">
             <input type="color" id="input-main-bg" value="#0f172a">
             <span style="font-size:11px">Fondo exterior y filas</span>
         </div>
 
-        <label style="font-size:10px;color:var(--text-muted)">
-            Color de fondo de la tabla:
-        </label>
-
+        <label style="font-size:10px;color:var(--text-muted)">Color de fondo de la tabla:</label>
         <div class="color-picker-row">
             <input type="color" id="input-card-bg" value="#1e293b">
             <span style="font-size:11px">Fondo del panel</span>
@@ -514,9 +506,7 @@ function getElement(id) {
 
 function getCustomizations() {
     try {
-        return JSON.parse(
-            localStorage.getItem("mt5_customizations")
-        ) || {};
+        return JSON.parse(localStorage.getItem("mt5_customizations")) || {};
     } catch(error) {
         console.error("Error leyendo personalizaciones:",error);
         return {};
@@ -524,17 +514,12 @@ function getCustomizations() {
 }
 
 function saveCustomizations(data) {
-    localStorage.setItem(
-        "mt5_customizations",
-        JSON.stringify(data)
-    );
+    localStorage.setItem("mt5_customizations",JSON.stringify(data));
 }
 
 function getThemeSettings() {
     try {
-        const saved = JSON.parse(
-            localStorage.getItem("mt5_panel_settings")
-        ) || {};
+        const saved = JSON.parse(localStorage.getItem("mt5_panel_settings")) || {};
 
         return {
             main:/^#[0-9a-fA-F]{6}$/.test(saved.main || "")
@@ -549,7 +534,6 @@ function getThemeSettings() {
 
 function applyTheme() {
     const theme = getThemeSettings();
-
     const documents = [document];
 
     if (pipWindow && !pipWindow.closed) {
@@ -566,19 +550,12 @@ function saveThemeSettings() {
     const main = getElement("input-main-bg").value;
     const card = getElement("input-card-bg").value;
 
-    const settings = {main,card};
-
-    localStorage.setItem(
-        "mt5_panel_settings",
-        JSON.stringify(settings)
-    );
-
+    localStorage.setItem("mt5_panel_settings",JSON.stringify({main,card}));
     applyTheme();
 }
 
 function loadThemeInputs() {
     const theme = getThemeSettings();
-
     getElement("input-main-bg").value = theme.main;
     getElement("input-card-bg").value = theme.card;
 }
@@ -625,22 +602,25 @@ function getPercent(value,initial) {
 }
 
 function valueClass(value) {
-    return value > 0 ? "positive" :
-           value < 0 ? "negative" : "neutral";
+    return value > 0 ? "positive" : value < 0 ? "negative" : "neutral";
 }
 
 
 // -------------------------------------
-// OBJETIVO
+// OBJETIVO, LÍMITE Y PROGRESO
 // -------------------------------------
+
+// Convierte "5", "5,5" o "5%" en número > 0; si no es válido, devuelve null.
+function parsePct(value) {
+    const n = Number.parseFloat(
+        String(value ?? "").replace("%","").replace(",",".")
+    );
+    return Number.isFinite(n) && n > 0 ? n : null;
+}
 
 function calculateObjective(initial,performance,rawGoal) {
 
-    if (
-        rawGoal === "" ||
-        rawGoal === null ||
-        rawGoal === undefined
-    ) {
+    if (rawGoal === "" || rawGoal === null || rawGoal === undefined) {
         return null;
     }
 
@@ -655,26 +635,89 @@ function calculateObjective(initial,performance,rawGoal) {
     const remainingPct = Math.max(0,goal - performance);
     const remainingUSD = initial * remainingPct / 100;
 
-    return {
-        remainingPct,
-        remainingUSD
-    };
+    return {remainingPct,remainingUSD};
 }
 
-function saveAccountObjective(alias,value) {
+// Barra con el 0% en el centro: la mitad izquierda es el límite de pérdida
+// y la mitad derecha es el objetivo de ganancia.
+function buildProgress(performance,goalRaw,limitRaw) {
+
+    const goal = parsePct(goalRaw);
+    const limit = parsePct(limitRaw);
+
+    const gain = goal
+        ? Math.min(Math.max(performance,0) / goal,1) * 50
+        : 0;
+
+    const loss = limit
+        ? Math.min(Math.max(-performance,0) / limit,1) * 50
+        : 0;
+
+    return `
+    <div class="progress" title="Actual: ${formatPercent(performance)}">
+        <span class="plim neg">${limit ? "-" + limit + "%" : "—"}</span>
+        <div class="pbar">
+            <div class="pfill-loss" style="width:${loss}%"></div>
+            <div class="pfill-gain" style="width:${gain}%"></div>
+            <div class="pmid"></div>
+        </div>
+        <span class="plim pos">${goal ? "+" + goal + "%" : "—"}</span>
+    </div>`;
+}
+
+function saveAccountField(alias,field,value) {
     const data = getCustomizations();
 
     if (!data[alias]) {
         data[alias] = {};
     }
 
-    data[alias].objectivePercent = value;
+    data[alias][field] = value;
 
     try {
         saveCustomizations(data);
     } catch(error) {
-        console.error("Error guardando objetivo:",error);
+        console.error("Error guardando " + field + ":",error);
     }
+}
+
+// Recalcula Restante y Progreso de una fila sin volver a dibujarla,
+// para no perder el foco mientras se escribe.
+function refreshDerived(row,alias) {
+
+    const custom = getCustomizations()[alias] || {};
+    const acc = lastFirebaseData[alias] || {};
+
+    const balance = toNumber(acc.balance);
+    const equity = toNumber(acc.equity);
+    const initial = toNumber(acc.initial_balance) || balance;
+
+    const performance = getPercent(equity - initial,initial);
+
+    const objective = calculateObjective(
+        initial,
+        performance,
+        custom.objectivePercent ?? ""
+    );
+
+    const cls = objective ? "positive" : "neutral";
+
+    const pctCell = row.querySelector(".rem-pct");
+    const usdCell = row.querySelector(".rem-usd");
+
+    pctCell.textContent = objective
+        ? objective.remainingPct.toFixed(2) + "%" : "—";
+    usdCell.textContent = objective
+        ? formatMoney(objective.remainingUSD) : "—";
+
+    pctCell.className = "value rem-pct " + cls;
+    usdCell.className = "value rem-usd " + cls;
+
+    row.querySelector(".progress-cell").innerHTML = buildProgress(
+        performance,
+        custom.objectivePercent,
+        custom.limitPercent
+    );
 }
 
 
@@ -701,27 +744,18 @@ function renderAccount(alias,acc,custom) {
     const lossPct = getPercent(possibleLoss,initial);
     const gainPct = getPercent(possibleGain,initial);
 
-    // Relación recompensa/riesgo: ganancia potencial dividida
-    // por pérdida potencial.
+    // Relación riesgo:beneficio -> 1 unidad de riesgo : X de beneficio.
     const riskReward = possibleLoss > 0
         ? possibleGain / possibleLoss
         : null;
 
     const objectiveValue = custom.objectivePercent ?? "";
+    const limitValue = custom.limitPercent ?? "";
 
-    const objective = calculateObjective(
-        initial,
-        performance,
-        objectiveValue
-    );
+    const objective = calculateObjective(initial,performance,objectiveValue);
 
-    const remainingPct = objective
-        ? objective.remainingPct
-        : null;
-
-    const remainingUSD = objective
-        ? objective.remainingUSD
-        : null;
+    const remainingPct = objective ? objective.remainingPct : null;
+    const remainingUSD = objective ? objective.remainingUSD : null;
 
     const avatarHtml = custom.avatar
         ? `<img src="${escapeHtml(custom.avatar)}" alt="">`
@@ -732,12 +766,10 @@ function renderAccount(alias,acc,custom) {
         ? custom.nameColor
         : DEFAULT_NAME_COLOR;
 
-    const borderColor =
-        performance >= 0 ? "var(--green)" : "var(--red)";
+    const borderColor = performance >= 0 ? "var(--green)" : "var(--red)";
 
     return `
-    <div class="account-row"
-         style="border-left-color:${borderColor}">
+    <div class="account-row" style="border-left-color:${borderColor}">
 
         <div class="avatar"
              data-edit-alias="${escapeHtml(alias)}"
@@ -765,55 +797,42 @@ function renderAccount(alias,acc,custom) {
             ${formatPercent(floatingPct)}
         </div>
 
-        <div class="value negative">
-            -${formatMoney(possibleLoss)}
+        <div class="value negative">-${formatMoney(possibleLoss)}</div>
+        <div class="value negative">-${lossPct.toFixed(2)}%</div>
+
+        <div class="value positive">+${formatMoney(possibleGain)}</div>
+        <div class="value positive">+${gainPct.toFixed(2)}%</div>
+
+        <div class="value neutral">
+            ${riskReward !== null ? "1:" + riskReward.toFixed(2) : "—"}
         </div>
 
-        <div class="value negative">
-            -${lossPct.toFixed(2)}%
+        <input type="text" inputmode="decimal" autocomplete="off"
+               class="objective-input"
+               data-field="objectivePercent"
+               data-goal-alias="${escapeHtml(alias)}"
+               value="${escapeHtml(objectiveValue)}"
+               placeholder="%"
+               title="Objetivo de rentabilidad">
+
+        <input type="text" inputmode="decimal" autocomplete="off"
+               class="objective-input"
+               data-field="limitPercent"
+               data-goal-alias="${escapeHtml(alias)}"
+               value="${escapeHtml(limitValue)}"
+               placeholder="%"
+               title="Pérdida máxima permitida">
+
+        <div class="value rem-pct ${remainingPct !== null ? "positive" : "neutral"}">
+            ${remainingPct !== null ? remainingPct.toFixed(2) + "%" : "—"}
         </div>
 
-        <div class="value positive">
-            +${formatMoney(possibleGain)}
+        <div class="value rem-usd ${remainingUSD !== null ? "positive" : "neutral"}">
+            ${remainingUSD !== null ? formatMoney(remainingUSD) : "—"}
         </div>
 
-        <div class="value positive">
-            +${gainPct.toFixed(2)}%
-        </div>
-
-        <div class="value ${
-            riskReward !== null ? "neutral" : "neutral"
-        }">
-            ${riskReward !== null
-                ? riskReward.toFixed(2) + ":1"
-                : "—"}
-        </div>
-
-        <input
-            type="text"
-            inputmode="decimal"
-            autocomplete="off"
-            class="objective-input"
-            data-goal-alias="${escapeHtml(alias)}"
-            value="${escapeHtml(objectiveValue)}"
-            placeholder="%"
-            title="Objetivo de rentabilidad"
-        >
-
-        <div class="value ${
-            remainingPct !== null ? "positive" : "neutral"
-        }">
-            ${remainingPct !== null
-                ? remainingPct.toFixed(2) + "%"
-                : "—"}
-        </div>
-
-        <div class="value ${
-            remainingUSD !== null ? "positive" : "neutral"
-        }">
-            ${remainingUSD !== null
-                ? formatMoney(remainingUSD)
-                : "—"}
+        <div class="progress-cell">
+            ${buildProgress(performance,objectiveValue,limitValue)}
         </div>
 
         <div></div>
@@ -844,12 +863,14 @@ async function fetchMT5Data() {
     const active = activeDocument.activeElement;
 
     let focusedAlias = null;
+    let focusedField = null;
     let focusedValue = null;
     let selectionStart = null;
     let selectionEnd = null;
 
     if (active && active.classList.contains("objective-input")) {
         focusedAlias = active.getAttribute("data-goal-alias");
+        focusedField = active.getAttribute("data-field");
         focusedValue = active.value;
 
         try {
@@ -860,10 +881,7 @@ async function fetchMT5Data() {
 
     try {
 
-        const response = await fetch(
-            FIREBASE_URL,
-            {cache:"no-store"}
-        );
+        const response = await fetch(FIREBASE_URL,{cache:"no-store"});
 
         if (!response.ok) {
             throw new Error("HTTP " + response.status);
@@ -871,7 +889,6 @@ async function fetchMT5Data() {
 
         const data = await response.json();
 
-        // Conservar la última respuesta para los cálculos inmediatos.
         lastFirebaseData = data || {};
         window.lastFirebaseData = lastFirebaseData;
 
@@ -908,20 +925,15 @@ async function fetchMT5Data() {
             for (const input of inputs) {
 
                 if (
-                    input.getAttribute("data-goal-alias") === focusedAlias
+                    input.getAttribute("data-goal-alias") === focusedAlias &&
+                    input.getAttribute("data-field") === focusedField
                 ) {
                     input.value = focusedValue;
                     input.focus();
 
-                    if (
-                        selectionStart !== null &&
-                        selectionEnd !== null
-                    ) {
+                    if (selectionStart !== null && selectionEnd !== null) {
                         try {
-                            input.setSelectionRange(
-                                selectionStart,
-                                selectionEnd
-                            );
+                            input.setSelectionRange(selectionStart,selectionEnd);
                         } catch(error) {}
                     }
 
@@ -949,9 +961,7 @@ function openModal(alias) {
     const custom = getCustomizations()[alias] || {};
 
     getElement("modal-alias").textContent = alias;
-
-    getElement("input-custom-name").value =
-        custom.name || alias;
+    getElement("input-custom-name").value = custom.name || alias;
 
     getElement("input-name-color").value =
         /^#[0-9a-fA-F]{6}$/.test(custom.nameColor || "")
@@ -982,10 +992,8 @@ function updateColorPreview() {
     const preview = getElement("color-preview-name");
 
     preview.style.backgroundColor = color;
-
     preview.textContent =
-        getElement("input-custom-name").value.trim()
-        || "Vista previa";
+        getElement("input-custom-name").value.trim() || "Vista previa";
 }
 
 function closeModal() {
@@ -1042,260 +1050,175 @@ function closeSettingsModal() {
 // EVENTOS DE LA TABLA
 // -------------------------------------
 
-getElement("accountsList").addEventListener(
-    "click",
-    event => {
+getElement("accountsList").addEventListener("click",event => {
 
-        const avatar = event.target.closest("[data-edit-alias]");
+    const avatar = event.target.closest("[data-edit-alias]");
 
-        if (!avatar) return;
+    if (!avatar) return;
 
-        openModal(avatar.getAttribute("data-edit-alias"));
-    }
-);
+    openModal(avatar.getAttribute("data-edit-alias"));
+});
 
-getElement("accountsList").addEventListener(
-    "input",
-    event => {
+getElement("accountsList").addEventListener("input",event => {
 
-        const input = event.target.closest(".objective-input");
+    const input = event.target.closest(".objective-input");
 
-        if (!input) return;
+    if (!input) return;
 
-        const alias = input.getAttribute("data-goal-alias");
+    const alias = input.getAttribute("data-goal-alias");
+    const field = input.getAttribute("data-field");
 
-        // Permitir ingresar 5, 5.5, 5,5 o 5%.
-        let value = input.value
-            .replace("%","")
-            .replace(",",".")
-            .trim();
+    // Permitir ingresar 5, 5.5, 5,5 o 5%.
+    let value = input.value.replace("%","").replace(",",".").trim();
 
-        if (!/^\d*\.?\d*$/.test(value)) {
-            value = value.replace(/[^\d.]/g,"");
+    if (!/^\d*\.?\d*$/.test(value)) {
+        value = value.replace(/[^\d.]/g,"");
 
-            const parts = value.split(".");
+        const parts = value.split(".");
 
-            if (parts.length > 2) {
-                value = parts[0] + "." + parts.slice(1).join("");
-            }
-
-            input.value = value;
+        if (parts.length > 2) {
+            value = parts[0] + "." + parts.slice(1).join("");
         }
 
-        saveAccountObjective(alias,value);
-
-        const row = input.closest(".account-row");
-        if (!row) return;
-
-        const remainingPctCell = row.children[12];
-        const remainingUSDCell = row.children[13];
-
-        const acc = lastFirebaseData[alias] || {};
-
-        const balance = toNumber(acc.balance);
-        const equity = toNumber(acc.equity);
-        const initial = toNumber(acc.initial_balance) || balance;
-
-        const performance = getPercent(equity - initial,initial);
-
-        const objective = calculateObjective(
-            initial,
-            performance,
-            value
-        );
-
-        remainingPctCell.textContent = objective
-            ? objective.remainingPct.toFixed(2) + "%"
-            : "—";
-
-        remainingUSDCell.textContent = objective
-            ? formatMoney(objective.remainingUSD)
-            : "—";
-
-        remainingPctCell.className = objective
-            ? "value positive"
-            : "value neutral";
-
-        remainingUSDCell.className = objective
-            ? "value positive"
-            : "value neutral";
+        input.value = value;
     }
-);
+
+    saveAccountField(alias,field,value);
+
+    const row = input.closest(".account-row");
+
+    if (row) refreshDerived(row,alias);
+});
 
 
 // -------------------------------------
 // EVENTOS DEL MODAL DE CUENTA
 // -------------------------------------
 
-getElement("input-avatar-file").addEventListener(
-    "change",
-    event => {
+getElement("input-avatar-file").addEventListener("change",event => {
 
-        const file = event.target.files && event.target.files[0];
+    const file = event.target.files && event.target.files[0];
 
-        if (!file) return;
+    if (!file) return;
 
-        if (!file.type.startsWith("image/")) {
-            alert("Selecciona una imagen válida.");
-            event.target.value = "";
-            return;
-        }
-
-        const reader = new FileReader();
-
-        reader.onload = e => {
-            tempAvatarBase64 = e.target.result;
-
-            const preview = getElement("avatar-preview");
-            preview.src = tempAvatarBase64;
-            preview.style.display = "block";
-        };
-
-        reader.readAsDataURL(file);
+    if (!file.type.startsWith("image/")) {
+        alert("Selecciona una imagen válida.");
+        event.target.value = "";
+        return;
     }
-);
 
-getElement("input-name-color").addEventListener(
-    "input",
-    updateColorPreview
-);
+    const reader = new FileReader();
 
-getElement("input-custom-name").addEventListener(
-    "input",
-    updateColorPreview
-);
+    reader.onload = e => {
+        tempAvatarBase64 = e.target.result;
 
-getElement("cancelEditBtn").addEventListener(
-    "click",
-    closeModal
-);
+        const preview = getElement("avatar-preview");
+        preview.src = tempAvatarBase64;
+        preview.style.display = "block";
+    };
 
-getElement("saveEditBtn").addEventListener(
-    "click",
-    saveCustomData
-);
+    reader.readAsDataURL(file);
+});
 
-getElement("editModal").addEventListener(
-    "click",
-    event => {
-        if (event.target.id === "editModal") closeModal();
-    }
-);
+getElement("input-name-color").addEventListener("input",updateColorPreview);
+getElement("input-custom-name").addEventListener("input",updateColorPreview);
+getElement("cancelEditBtn").addEventListener("click",closeModal);
+getElement("saveEditBtn").addEventListener("click",saveCustomData);
+
+getElement("editModal").addEventListener("click",event => {
+    if (event.target.id === "editModal") closeModal();
+});
 
 
 // -------------------------------------
 // EVENTOS DE CONFIGURACIÓN
 // -------------------------------------
 
-getElement("settingsBtn").addEventListener(
-    "click",
-    openSettingsModal
-);
+getElement("settingsBtn").addEventListener("click",openSettingsModal);
+getElement("cancelSettingsBtn").addEventListener("click",closeSettingsModal);
 
-getElement("cancelSettingsBtn").addEventListener(
-    "click",
-    closeSettingsModal
-);
+getElement("saveSettingsBtn").addEventListener("click",() => {
+    saveThemeSettings();
+    closeSettingsModal();
+});
 
-getElement("saveSettingsBtn").addEventListener(
-    "click",
-    () => {
-        saveThemeSettings();
-        closeSettingsModal();
-    }
-);
-
-getElement("settingsModal").addEventListener(
-    "click",
-    event => {
-        if (event.target.id === "settingsModal") {
-            closeSettingsModal();
-        }
-    }
-);
+getElement("settingsModal").addEventListener("click",event => {
+    if (event.target.id === "settingsModal") closeSettingsModal();
+});
 
 
 // -------------------------------------
 // PICTURE IN PICTURE
 // -------------------------------------
 
-getElement("pipBtn").addEventListener(
-    "click",
-    async () => {
+getElement("pipBtn").addEventListener("click",async () => {
 
-        if (!("documentPictureInPicture" in window)) {
-            alert("Tu navegador no soporta esta función. Usa Chrome o Edge.");
-            return;
-        }
+    if (!("documentPictureInPicture" in window)) {
+        alert("Tu navegador no soporta esta función. Usa Chrome o Edge.");
+        return;
+    }
 
-        if (pipWindow && !pipWindow.closed) {
-            pipWindow.focus();
-            return;
-        }
+    if (pipWindow && !pipWindow.closed) {
+        pipWindow.focus();
+        return;
+    }
 
-        try {
+    try {
 
-            pipWindow = await documentPictureInPicture.requestWindow({
-                width:1550,
-                height:190
-            });
+        pipWindow = await documentPictureInPicture.requestWindow({
+            width:1750,
+            height:190
+        });
 
-            // Copiar los estilos a la ventana flotante.
-            const style = pipWindow.document.createElement("style");
+        // Copiar los estilos a la ventana flotante.
+        const style = pipWindow.document.createElement("style");
+        style.textContent = document.querySelector("style").textContent;
+        pipWindow.document.head.appendChild(style);
 
-            style.textContent =
-                document.querySelector("style").textContent;
+        // El panel y los modales se trasladan juntos para que
+        // puedan seguir utilizándose desde la ventana flotante.
+        const panel = document.getElementById("mainPanel");
+        const editModal = document.getElementById("editModal");
+        const settingsModal = document.getElementById("settingsModal");
 
-            pipWindow.document.head.appendChild(style);
+        pipWindow.document.body.style.cssText =
+            "margin:0;padding:0;background:#0f172a;";
 
-            // El panel y los modales se trasladan juntos para que
-            // puedan seguir utilizándose desde la ventana flotante.
-            const panel = document.getElementById("mainPanel");
-            const editModal = document.getElementById("editModal");
-            const settingsModal = document.getElementById("settingsModal");
+        pipWindow.document.body.appendChild(panel);
+        pipWindow.document.body.appendChild(editModal);
+        pipWindow.document.body.appendChild(settingsModal);
 
-            pipWindow.document.body.style.cssText =
-                "margin:0;padding:0;background:#0f172a;";
+        pipWindow.document.body.classList.add("pip-mode");
 
-            pipWindow.document.body.appendChild(panel);
-            pipWindow.document.body.appendChild(editModal);
-            pipWindow.document.body.appendChild(settingsModal);
+        // A partir de aquí, las actualizaciones se dirigen
+        // al documento Picture-in-Picture.
+        activeDocument = pipWindow.document;
 
-            pipWindow.document.body.classList.add("pip-mode");
+        applyTheme();
 
-            // A partir de aquí, las actualizaciones se dirigen
-            // al documento Picture-in-Picture.
-            activeDocument = pipWindow.document;
+        pipWindow.addEventListener("pagehide",() => {
+
+            // Recuperar los elementos al documento principal.
+            document.body.appendChild(panel);
+            document.body.appendChild(editModal);
+            document.body.appendChild(settingsModal);
+
+            document.body.classList.remove("pip-mode");
+
+            activeDocument = document;
+            pipWindow = null;
 
             applyTheme();
-
-            pipWindow.addEventListener("pagehide",() => {
-
-                // Recuperar los elementos al documento principal.
-                document.body.appendChild(panel);
-                document.body.appendChild(editModal);
-                document.body.appendChild(settingsModal);
-
-                document.body.classList.remove("pip-mode");
-
-                activeDocument = document;
-                pipWindow = null;
-
-                applyTheme();
-
-                // Actualizar inmediatamente al regresar.
-                fetchMT5Data();
-            });
-
-            // Refrescar inmediatamente después de abrir.
             fetchMT5Data();
+        });
 
-        } catch(error) {
-            console.error(error);
-            alert("No se pudo abrir la ventana flotante.");
-        }
+        fetchMT5Data();
+
+    } catch(error) {
+        console.error(error);
+        alert("No se pudo abrir la ventana flotante.");
     }
-);
+});
 
 
 // -------------------------------------
@@ -1306,7 +1229,6 @@ applyTheme();
 fetchMT5Data();
 
 // Un único ciclo de actualización para ambas ventanas.
-// No se crea un segundo intervalo al abrir Picture-in-Picture.
 setInterval(fetchMT5Data,REFRESH_INTERVAL);
 
 </script>
