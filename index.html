@@ -15,6 +15,8 @@
     --green:#10b981;
     --red:#ef4444;
     --blue:#3b82f6;
+    --card-text:#f8fafc;
+    --card-muted:#94a3b8;
 }
 
 * { box-sizing:border-box; }
@@ -95,7 +97,7 @@ body {
 
 .column-headings {
     padding:3px 10px 8px;
-    color:var(--text-muted);
+    color:var(--card-muted);
     font-size:9px;
     font-weight:800;
     letter-spacing:.4px;
@@ -165,7 +167,7 @@ body {
     border:1px solid var(--border);
     border-radius:4px;
     background:var(--bg-card);
-    color:white;
+    color:var(--card-text);
     font-size:11px;
     font-weight:bold;
     text-align:center;
@@ -175,7 +177,7 @@ body {
 .objective-input:focus { border-color:var(--blue); }
 
 .objective-input::placeholder {
-    color:var(--text-muted);
+    color:var(--card-muted);
     font-weight:normal;
 }
 
@@ -245,19 +247,19 @@ body {
     align-items:center;
     justify-content:center;
     background:transparent;
-    color:var(--text-muted);
+    color:var(--card-muted);
     border:1px solid var(--border);
     border-radius:5px;
     cursor:pointer;
     font-size:15px;
 }
 
-.settings-button:hover { background:var(--border); color:white; }
+.settings-button:hover { background:var(--border); color:var(--card-text); }
 
 .empty-state {
     text-align:center;
     padding:15px;
-    color:var(--text-muted);
+    color:var(--card-muted);
     font-size:11px;
 }
 
@@ -277,6 +279,7 @@ body {
 .modal-content {
     background:var(--bg-card);
     padding:20px;
+    color:var(--card-text);
     border-radius:8px;
     width:320px;
     max-width:100%;
@@ -293,7 +296,7 @@ body {
     border-radius:4px;
     border:1px solid var(--border);
     background:var(--bg-main);
-    color:white;
+    color:var(--text-main);
     font-size:12px;
     width:100%;
 }
@@ -350,7 +353,7 @@ body {
 }
 
 .config-description {
-    color:var(--text-muted);
+    color:var(--card-muted);
     font-size:10px;
     line-height:1.4;
 }
@@ -423,22 +426,28 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
             Editar cuenta: <span id="modal-alias"></span>
         </h3>
 
-        <label style="font-size:10px;color:var(--text-muted)">Nombre en el panel:</label>
+        <label style="font-size:10px;color:var(--card-muted)">Nombre en el panel:</label>
         <input type="text" id="input-custom-name" placeholder="Ej: Moneta" maxlength="40">
 
-        <label style="font-size:10px;color:var(--text-muted)">Color de fondo del nombre:</label>
+        <label style="font-size:10px;color:var(--card-muted)">Color de fondo del nombre:</label>
         <div class="color-picker-row">
             <input type="color" id="input-name-color" value="#10b981">
             <span id="color-preview-name" class="name-badge"
                   style="background:#10b981;max-width:150px">Vista previa</span>
         </div>
 
-        <label style="font-size:10px;color:var(--text-muted)">Foto de perfil:</label>
+        <label style="font-size:10px;color:var(--card-muted)">Foto de perfil:</label>
         <div class="avatar-preview-container">
             <img id="avatar-preview" src="" alt="Vista previa">
             <input type="file" id="input-avatar-file" accept="image/*"
-                   style="font-size:10px;color:white;max-width:220px">
+                   style="font-size:10px;color:var(--card-text);max-width:220px">
         </div>
+
+        <label id="apply-all-row"
+               style="display:none;align-items:center;gap:6px;font-size:11px;cursor:pointer">
+            <input type="checkbox" id="input-apply-all">
+            Aplicar a todas las cuentas
+        </label>
 
         <div class="modal-actions">
             <button class="btn-cancel" id="cancelEditBtn">Cancelar</button>
@@ -460,13 +469,13 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
             Los cambios quedarán guardados en este navegador.
         </p>
 
-        <label style="font-size:10px;color:var(--text-muted)">Color del fondo general:</label>
+        <label style="font-size:10px;color:var(--card-muted)">Color del fondo general:</label>
         <div class="color-picker-row">
             <input type="color" id="input-main-bg" value="#0f172a">
             <span style="font-size:11px">Fondo exterior y filas</span>
         </div>
 
-        <label style="font-size:10px;color:var(--text-muted)">Color de fondo de la tabla:</label>
+        <label style="font-size:10px;color:var(--card-muted)">Color de fondo de la tabla:</label>
         <div class="color-picker-row">
             <input type="color" id="input-card-bg" value="#1e293b">
             <span style="font-size:11px">Fondo del panel</span>
@@ -555,6 +564,43 @@ function getThemeSettings() {
     }
 }
 
+// Luminancia relativa (WCAG) de un color #rrggbb.
+function luminance(hex) {
+    const c = [1,3,5].map(i => {
+        const v = parseInt(hex.slice(i,i + 2),16) / 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055,2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+
+// Con luminancia mayor a 0.179 el texto negro contrasta más que el blanco.
+function isLightColor(hex) {
+    return luminance(hex) > 0.179;
+}
+
+function badgeTextColor(hex) {
+    return isLightColor(hex) ? "#000" : "#fff";
+}
+
+// Colores de texto y bordes según el brillo de los fondos elegidos.
+function themeVariables(theme) {
+    const mainLight = isLightColor(theme.main);
+    const cardLight = isLightColor(theme.card);
+
+    return {
+        "--bg-main":theme.main,
+        "--bg-card":theme.card,
+        "--text-main":mainLight ? "#0f172a" : "#f8fafc",
+        "--text-muted":mainLight ? "#475569" : "#94a3b8",
+        "--card-text":cardLight ? "#0f172a" : "#f8fafc",
+        "--card-muted":cardLight ? "#475569" : "#94a3b8",
+        "--border":mainLight && cardLight ? "#cbd5e1"
+                 : !mainLight && !cardLight ? "#334155" : "#64748b",
+        "--green":mainLight ? "#047857" : "#10b981",
+        "--red":mainLight ? "#b91c1c" : "#ef4444"
+    };
+}
+
 function applyTheme() {
     const theme = getThemeSettings();
     const documents = [document];
@@ -563,9 +609,12 @@ function applyTheme() {
         documents.push(pipWindow.document);
     }
 
+    const vars = themeVariables(theme);
+
     documents.forEach(doc => {
-        doc.documentElement.style.setProperty("--bg-main",theme.main);
-        doc.documentElement.style.setProperty("--bg-card",theme.card);
+        for (const name in vars) {
+            doc.documentElement.style.setProperty(name,vars[name]);
+        }
     });
 }
 
@@ -676,16 +725,8 @@ function buildProgress(performance,goalRaw,limitRaw) {
         ? Math.min(Math.max(-performance,0) / limit,1) * 50
         : 0;
 
-    // Se trunca (no se redondea) para que 4.996% nunca se lea como 5.00%.
-    const trunc = v => (Math.trunc(v * 100) / 100).toFixed(2);
-
-    let text = (performance > 0 ? "+" : "") + trunc(performance) + "%";
-
-    if (performance >= 0 && goal) {
-        text += " · " + trunc(performance / goal * 100) + "% del objetivo";
-    } else if (performance < 0 && limit) {
-        text += " · " + trunc(-performance / limit * 100) + "% del límite";
-    }
+    // Mismo valor que la columna "%" de la fila.
+    const text = formatPercent(performance);
 
     return `
     <div class="progress" title="Balance cerrado: ${formatPercent(performance)}">
@@ -857,7 +898,7 @@ function renderAccount(alias,acc,custom) {
 
         <div class="name-badge"
              title="${escapeHtml(accountName)}"
-             style="background-color:${nameColor}">
+             style="background-color:${nameColor};color:${badgeTextColor(nameColor)}">
             ${escapeHtml(accountName)}
         </div>
 
@@ -1058,7 +1099,82 @@ function openModal(alias) {
     updateColorPreview();
 
     getElement("input-avatar-file").value = "";
+    getElement("input-apply-all").checked = false;
+    getElement("apply-all-row").style.display = "none";
     getElement("editModal").style.display = "flex";
+}
+
+// Reduce la imagen a 128x128 (recorte cuadrado centrado) para que ocupe
+// pocos KB en el almacenamiento del navegador.
+function resizeImageSrc(src) {
+    return new Promise((resolve,reject) => {
+        const img = new Image();
+
+        img.onload = () => {
+            const side = Math.min(img.naturalWidth,img.naturalHeight);
+
+            if (!side) {
+                reject(new Error("Imagen sin dimensiones"));
+                return;
+            }
+
+            const size = 128;
+            const canvas = document.createElement("canvas");
+            canvas.width = size;
+            canvas.height = size;
+
+            canvas.getContext("2d").drawImage(
+                img,
+                (img.naturalWidth - side) / 2,
+                (img.naturalHeight - side) / 2,
+                side,side,0,0,size,size
+            );
+
+            let out = canvas.toDataURL("image/webp",0.85);
+
+            if (!out.startsWith("data:image/webp")) {
+                out = canvas.toDataURL("image/png");
+            }
+
+            resolve(out);
+        };
+
+        img.onerror = () => reject(new Error("No se pudo leer la imagen"));
+        img.src = src;
+    });
+}
+
+function resizeAvatar(file) {
+    const url = URL.createObjectURL(file);
+    return resizeImageSrc(url).finally(() => URL.revokeObjectURL(url));
+}
+
+// Reduce los avatares grandes que ya estaban guardados.
+async function shrinkStoredAvatars() {
+    const data = getCustomizations();
+    let changed = false;
+
+    for (const key in data) {
+        const avatar = data[key] && data[key].avatar;
+
+        if (typeof avatar === "string" && avatar.length > 40000) {
+            try {
+                data[key].avatar = await resizeImageSrc(avatar);
+                changed = true;
+            } catch(error) {
+                console.error(error);
+            }
+        }
+    }
+
+    if (changed) {
+        try {
+            saveCustomizations(data);
+            fetchMT5Data();
+        } catch(error) {
+            console.error(error);
+        }
+    }
 }
 
 function updateColorPreview() {
@@ -1067,6 +1183,7 @@ function updateColorPreview() {
     const preview = getElement("color-preview-name");
 
     preview.style.backgroundColor = color;
+    preview.style.color = badgeTextColor(color);
     preview.textContent =
         getElement("input-custom-name").value.trim() || "Vista previa";
 }
@@ -1096,11 +1213,24 @@ function saveCustomData() {
         nameColor:getElement("input-name-color").value
     };
 
+    // Misma foto para todas las cuentas conocidas.
+    if (getElement("input-apply-all").checked) {
+        for (const alias in lastFirebaseData) {
+            const other = lastFirebaseData[alias] || {};
+            const otherKey = customKey(alias,other);
+
+            data[otherKey] = {
+                ...readCustom(data,alias,other),
+                avatar:tempAvatarBase64
+            };
+        }
+    }
+
     try {
         saveCustomizations(data);
     } catch(error) {
         console.error(error);
-        alert("No se pudieron guardar los cambios. La imagen podría ser demasiado grande.");
+        alert("No se pudieron guardar los cambios: el almacenamiento del navegador está lleno.");
         return;
     }
 
@@ -1184,17 +1314,19 @@ getElement("input-avatar-file").addEventListener("change",event => {
         return;
     }
 
-    const reader = new FileReader();
-
-    reader.onload = e => {
-        tempAvatarBase64 = e.target.result;
+    resizeAvatar(file).then(dataUrl => {
+        tempAvatarBase64 = dataUrl;
 
         const preview = getElement("avatar-preview");
-        preview.src = tempAvatarBase64;
+        preview.src = dataUrl;
         preview.style.display = "block";
-    };
 
-    reader.readAsDataURL(file);
+        getElement("apply-all-row").style.display = "flex";
+    }).catch(error => {
+        console.error(error);
+        alert("No se pudo leer la imagen. Prueba con otro archivo.");
+        event.target.value = "";
+    });
 });
 
 getElement("input-name-color").addEventListener("input",updateColorPreview);
@@ -1259,7 +1391,7 @@ getElement("pipBtn").addEventListener("click",async () => {
         const settingsModal = document.getElementById("settingsModal");
 
         pipWindow.document.body.style.cssText =
-            "margin:0;padding:0;background:#0f172a;";
+            "margin:0;padding:0;";
 
         pipWindow.document.body.appendChild(panel);
         pipWindow.document.body.appendChild(editModal);
@@ -1304,6 +1436,7 @@ getElement("pipBtn").addEventListener("click",async () => {
 
 applyTheme();
 fetchMT5Data();
+shrinkStoredAvatars();
 
 // Un único ciclo de actualización para ambas ventanas.
 setInterval(fetchMT5Data,REFRESH_INTERVAL);
