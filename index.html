@@ -33,7 +33,7 @@ body {
 
 .header-container {
     width:100%;
-    max-width:1800px;
+    max-width:1900px;
     display:flex;
     justify-content:flex-end;
     margin-bottom:15px;
@@ -54,7 +54,7 @@ body {
     background:var(--bg-card);
     border-radius:8px;
     width:100%;
-    max-width:1800px;
+    max-width:1900px;
     box-shadow:0 4px 15px rgba(0,0,0,.5);
     border:1px solid var(--border);
     overflow:hidden;
@@ -63,7 +63,7 @@ body {
 .table-scroll { width:100%; overflow-x:auto; }
 
 .table-content {
-    min-width:1700px;
+    min-width:1800px;
     padding:8px;
 }
 
@@ -73,6 +73,7 @@ body {
     grid-template-columns:
         30px      /* avatar */
         100px     /* cuenta */
+        85px      /* instrumento */
         105px     /* balance */
         65px      /* % */
         100px     /* actual USD */
@@ -185,6 +186,15 @@ body {
     align-items:center;
     gap:6px;
     width:100%;
+}
+
+.ptext {
+    margin-top:3px;
+    font-size:9px;
+    font-weight:bold;
+    color:var(--text-muted);
+    text-align:center;
+    white-space:nowrap;
 }
 
 .plim {
@@ -377,6 +387,7 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
             <div class="column-headings">
                 <span></span>
                 <span>Cuenta</span>
+                <span>Instrumento</span>
                 <span>Balance</span>
                 <span>%</span>
                 <span>Actual USD</span>
@@ -517,6 +528,18 @@ function saveCustomizations(data) {
     localStorage.setItem("mt5_customizations",JSON.stringify(data));
 }
 
+// Las personalizaciones se guardan por número de cuenta, así que todas las
+// filas de una misma cuenta comparten nombre, color, objetivo y límite.
+// Si aún no hay nada guardado con ese número, se usa lo guardado con el alias.
+function customKey(alias,acc) {
+    const n = acc && acc.cuenta;
+    return n !== undefined && n !== null && n !== "" ? "cuenta:" + n : alias;
+}
+
+function readCustom(all,alias,acc) {
+    return all[customKey(alias,acc)] || all[alias] || {};
+}
+
 function getThemeSettings() {
     try {
         const saved = JSON.parse(localStorage.getItem("mt5_panel_settings")) || {};
@@ -653,6 +676,17 @@ function buildProgress(performance,goalRaw,limitRaw) {
         ? Math.min(Math.max(-performance,0) / limit,1) * 50
         : 0;
 
+    // Se trunca (no se redondea) para que 4.996% nunca se lea como 5.00%.
+    const trunc = v => (Math.trunc(v * 100) / 100).toFixed(2);
+
+    let text = (performance > 0 ? "+" : "") + trunc(performance) + "%";
+
+    if (performance >= 0 && goal) {
+        text += " · " + trunc(performance / goal * 100) + "% del objetivo";
+    } else if (performance < 0 && limit) {
+        text += " · " + trunc(-performance / limit * 100) + "% del límite";
+    }
+
     return `
     <div class="progress" title="Balance cerrado: ${formatPercent(performance)}">
         <span class="plim neg">${limit ? "-" + limit + "%" : "—"}</span>
@@ -662,17 +696,16 @@ function buildProgress(performance,goalRaw,limitRaw) {
             <div class="pmid"></div>
         </div>
         <span class="plim pos">${goal ? "+" + goal + "%" : "—"}</span>
-    </div>`;
+    </div>
+    <div class="ptext">${text}</div>`;
 }
 
 function saveAccountField(alias,field,value) {
+    const acc = lastFirebaseData[alias] || {};
     const data = getCustomizations();
+    const key = customKey(alias,acc);
 
-    if (!data[alias]) {
-        data[alias] = {};
-    }
-
-    data[alias][field] = value;
+    data[key] = {...readCustom(data,alias,acc),[field]:value};
 
     try {
         saveCustomizations(data);
@@ -685,8 +718,8 @@ function saveAccountField(alias,field,value) {
 // para no perder el foco mientras se escribe.
 function refreshDerived(row,alias) {
 
-    const custom = getCustomizations()[alias] || {};
     const acc = lastFirebaseData[alias] || {};
+    const custom = readCustom(getCustomizations(),alias,acc);
 
     const balance = toNumber(acc.balance);
     const equity = toNumber(acc.equity);
@@ -725,6 +758,44 @@ function refreshDerived(row,alias) {
 // RENDERIZAR CUENTA
 // -------------------------------------
 
+// Una entrada está activa si tiene operaciones abiertas en su instrumento.
+function isActive(acc) {
+    return String(acc.estado || "").toLowerCase() === "activo"
+        || toNumber(acc.actual) !== 0
+        || toNumber(acc.perdida) !== 0
+        || toNumber(acc.ganancia) !== 0;
+}
+
+// Agrupa las entradas por número de cuenta. Si hay entradas activas, se
+// muestra una fila por cada una (cada instrumento); si ninguna lo está,
+// se muestra una sola fila para toda la cuenta.
+function buildRows(data) {
+
+    const groups = new Map();
+
+    for (const alias in data) {
+
+        if (!Object.prototype.hasOwnProperty.call(data,alias)) continue;
+
+        const acc = data[alias] || {};
+        const n = acc.cuenta;
+        const key = n !== undefined && n !== null && n !== ""
+            ? "cuenta:" + n : "alias:" + alias;
+
+        if (!groups.has(key)) groups.set(key,[]);
+        groups.get(key).push(alias);
+    }
+
+    const rows = [];
+
+    for (const aliases of groups.values()) {
+        const active = aliases.filter(a => isActive(data[a] || {}));
+        rows.push(...(active.length ? active : [aliases[0]]));
+    }
+
+    return rows;
+}
+
 function renderAccount(alias,acc,custom) {
 
     const accountName = custom.name || acc.alias || alias;
@@ -736,7 +807,13 @@ function renderAccount(alias,acc,custom) {
     // Rentabilidad cerrada: solo el balance, sin el flotante.
     const performance = getPercent(balance - initial,initial);
 
-    const floating = equity - balance;
+    // Flotante del instrumento de esta fila (campo "actual" del EA).
+    // Si el EA no lo envía, se usa equidad - balance.
+    const floating = acc.actual !== undefined
+        ? toNumber(acc.actual)
+        : equity - balance;
+
+    const instrument = isActive(acc) && acc.simbolo ? acc.simbolo : "—";
     const floatingPct = getPercent(floating,initial);
 
     const possibleLoss = Math.abs(toNumber(acc.perdida));
@@ -782,6 +859,10 @@ function renderAccount(alias,acc,custom) {
              title="${escapeHtml(accountName)}"
              style="background-color:${nameColor}">
             ${escapeHtml(accountName)}
+        </div>
+
+        <div class="value neutral" title="Instrumento con operaciones abiertas">
+            ${escapeHtml(instrument)}
         </div>
 
         <div class="balance">${formatMoney(balance)}</div>
@@ -903,17 +984,9 @@ async function fetchMT5Data() {
 
         let html = "";
 
-        for (const alias in data) {
-
-            if (!Object.prototype.hasOwnProperty.call(data,alias)) {
-                continue;
-            }
-
-            html += renderAccount(
-                alias,
-                data[alias] || {},
-                customData[alias] || {}
-            );
+        for (const alias of buildRows(data)) {
+            const acc = data[alias] || {};
+            html += renderAccount(alias,acc,readCustom(customData,alias,acc));
         }
 
         listEl.innerHTML = html;
@@ -959,7 +1032,8 @@ function openModal(alias) {
 
     editingAlias = alias;
 
-    const custom = getCustomizations()[alias] || {};
+    const acc = lastFirebaseData[alias] || {};
+    const custom = readCustom(getCustomizations(),alias,acc);
 
     getElement("modal-alias").textContent = alias;
     getElement("input-custom-name").value = custom.name || alias;
@@ -1010,10 +1084,12 @@ function saveCustomData() {
         return;
     }
 
+    const acc = lastFirebaseData[editingAlias] || {};
     const data = getCustomizations();
-    const previous = data[editingAlias] || {};
+    const key = customKey(editingAlias,acc);
+    const previous = readCustom(data,editingAlias,acc);
 
-    data[editingAlias] = {
+    data[key] = {
         ...previous,
         name:newName,
         avatar:tempAvatarBase64,
@@ -1167,7 +1243,7 @@ getElement("pipBtn").addEventListener("click",async () => {
     try {
 
         pipWindow = await documentPictureInPicture.requestWindow({
-            width:1750,
+            width:1850,
             height:190
         });
 
