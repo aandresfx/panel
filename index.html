@@ -138,7 +138,7 @@ body {
 }
 
 /* Filas alternas (Zebra striping) */
-.account-row:nth-child(even) {
+.account-row.row-alternate {
     background-color: rgba(255, 255, 255, 0.03);
 }
 
@@ -1038,15 +1038,17 @@ function updateManagerFilter() {
 
 function applyFilter() {
     const filterVal = document.getElementById("filterManager").value;
-    const rows = document.querySelectorAll(".account-row");
+    const rows = activeDocument.querySelectorAll("#accountsList .account-row");
+    let visibleIndex = 0;
 
     rows.forEach(row => {
         const rowManager = row.getAttribute("data-manager");
-        if (filterVal === "all" || rowManager === filterVal) {
-            row.style.display = ""; // Mostrar
-        } else {
-            row.style.display = "none"; // Ocultar
-        }
+        const visible = filterVal === "all" || rowManager === filterVal;
+
+        row.style.display = visible ? "" : "none";
+        row.classList.toggle("row-alternate", visible && visibleIndex % 2 === 1);
+
+        if (visible) visibleIndex++;
     });
 }
 
