@@ -117,7 +117,10 @@ body {
     column-gap:8px;
 }
 
+.column-headings > .settings-button { justify-self:center; }
+
 .column-headings {
+    text-align:center;
     padding:3px 10px 8px;
     color:var(--card-muted);
     font-size:9px;
@@ -564,7 +567,7 @@ const FIREBASE_URL =
 "https://c3mercadosevolutivos-default-rtdb.firebaseio.com/cuentas.json";
 
 const DEFAULT_NAME_COLOR = "#10b981";
-const REFRESH_INTERVAL = 1000;
+
 
 const DEFAULT_THEME = {
     main:"#0f172a",
@@ -764,6 +767,11 @@ async function startSession(user) {
         },version);
         subscribe(themeRef,snap => { themeCache = cleanTheme(snap.val()); localBackup(); applyTheme(); },version);
         subscribe(db.ref(".info/connected"),snap => { connected = snap.val() === true; updateSyncStatus(); },version);
+        subscribe(db.ref("cuentas"),snap => {
+            lastFirebaseData = snap.val() || {};
+            window.lastFirebaseData = lastFirebaseData;
+            fetchMT5Data();
+        },version);
         updateSyncStatus();
         fetchMT5Data();
     } catch(error) { if (version === sessionVersion) failSession(error); }
@@ -1088,7 +1096,7 @@ function buildRows(data) {
 
     for (const aliases of groups.values()) {
         const active = aliases.filter(a => isActive(data[a] || {}));
-        rows.push(...(active.length ? active : [aliases[0]]));
+        rows.push(active.length ? active[0] : aliases[0]);
     }
 
     return rows;
@@ -1320,18 +1328,9 @@ async function fetchMT5Data() {
 
     try {
 
-        const response = await fetch(FIREBASE_URL,{cache:"no-store"});
-
-        if (!response.ok) {
-            throw new Error("HTTP " + response.status);
-        }
-
-        const data = await response.json();
+        const data = lastFirebaseData;
         if (!syncReady || fetchVersion !== sessionVersion) return;
         if (listEl !== getElement("accountsList")) return;
-
-        lastFirebaseData = data || {};
-        window.lastFirebaseData = lastFirebaseData;
 
         if (!data || Object.keys(data).length === 0) {
             listEl.innerHTML =
@@ -1750,7 +1749,7 @@ getElement("pipBtn").addEventListener("click",async () => {
 
 initializeSync();
 applyTheme();
-setInterval(fetchMT5Data,REFRESH_INTERVAL);
+
 
 </script>
 </body>
