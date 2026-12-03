@@ -418,6 +418,10 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
 #authControls { display:flex; gap:8px; align-items:center; font-size:11px; }
 #syncStatus { color:var(--text-muted); }
 [hidden] { display:none !important; }
+ .name-badge[draggable="true"] { cursor:grab; }
+ .account-row.drag-target { outline:2px solid var(--blue); outline-offset:-2px; }
+ .account-row.drag-source { opacity:.5; }
+ #hiddenAccounts { font-size:11px; }
 </style>
 </head>
 
@@ -515,6 +519,7 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
         </label>
 
         <div class="modal-actions">
+            <button class="btn-cancel" id="deleteAccountBtn" style="margin-right:auto">Eliminar</button>
             <button class="btn-cancel" id="cancelEditBtn">Cancelar</button>
             <button class="btn-save" id="saveEditBtn">Guardar</button>
         </div>
@@ -546,6 +551,7 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
         </div>
 
         <div class="modal-actions">
+            <button class="btn-pip" id="restoreAccountsBtn" type="button">Recuperar cuentas</button>
             <button class="btn-cancel" id="cancelSettingsBtn">Cerrar</button>
             <button class="btn-save" id="saveSettingsBtn">Guardar</button>
         </div>
@@ -607,6 +613,7 @@ const firebaseConfig = {
 };
 let auth, db, syncUser = null, syncReady = false, sessionVersion = 0;
 let customCache = {}, themeCache = {...DEFAULT_THEME};
+let accountOrder = [], hiddenAccounts = {}, draggingKey = null;
 let subscriptions = [], pendingWrites = 0, connected = false, writeError = "";
 const fields = ["name","manager","avatar","nameColor","objectivePercent","limitPercent"];
 const localRead = key => {
@@ -616,7 +623,7 @@ const localRead = key => {
 function localBackup() {
     if (!syncUser) return;
     try {
-        localStorage.setItem("mt5_sync_backup_" + syncUser.uid, JSON.stringify({personalizaciones:customCache,configuracion:themeCache}));
+        localStorage.setItem("mt5_sync_backup_" + syncUser.uid, JSON.stringify({personalizaciones:customCache,configuracion:themeCache,orden:accountOrder,ocultas:hiddenAccounts}));
     } catch(error) { console.warn("Respaldo local no disponible",error); }
 }
 // Codificar las claves evita los caracteres prohibidos por Realtime Database.
@@ -711,7 +718,7 @@ function hidePanel() {
     if (list) list.innerHTML = '<div class="empty-state">Conectando con las cuentas...</div>';
     for (const id of ["editModal","settingsModal"]) { const el = getElement(id); if (el) el.style.display = "none"; }
     document.getElementById("authGate").hidden = false;
-    customCache = {}; themeCache = {...DEFAULT_THEME}; lastFirebaseData = {};
+    customCache = {}; themeCache = {...DEFAULT_THEME}; lastFirebaseData = {}; accountOrder = []; hiddenAccounts = {}; draggingKey = null;
     window.lastFirebaseData = {};
     applyTheme();
 }
@@ -754,6 +761,7 @@ async function startSession(user) {
         const [currentCustom,currentTheme] = await Promise.all([customRef.get(),themeRef.get()]);
         if (version !== sessionVersion) return;
         customCache = decodeAccounts(currentCustom.val()?.datos);
+        readLayout(currentCustom.val());
         themeCache = cleanTheme(currentTheme.val());
         syncReady = true;
         localBackup();
@@ -763,6 +771,7 @@ async function startSession(user) {
         applyTheme();
         subscribe(customRef,snap => {
             customCache = decodeAccounts(snap.val()?.datos);
+            readLayout(snap.val());
             localBackup(); updateManagerFilter(); fetchMT5Data();
         },version);
         subscribe(themeRef,snap => { themeCache = cleanTheme(snap.val()); localBackup(); applyTheme(); },version);
@@ -1102,6 +1111,35 @@ function buildRows(data) {
     return rows;
 }
 
+function readLayout(value) {
+    accountOrder = Array.isArray(value?.orden) ? [...new Set(value.orden.filter(x => typeof x === "string"))] : [];
+    hiddenAccounts = value?.ocultas || {};
+}
+function orderedAliases(data, includeHidden = false) {
+    const rows = buildRows(data);
+    const rank = new Map(accountOrder.map((key,i) => [key,i]));
+    const keyOf = alias => encodeKey(customKey(alias,data[alias]));
+    return rows.filter(alias => includeHidden || !hiddenAccounts[keyOf(alias)])
+        .sort((a,b) => (rank.get(keyOf(a)) ?? Infinity) - (rank.get(keyOf(b)) ?? Infinity));
+}
+function deleteAccount() {
+    if (!syncReady || !Object.hasOwn(lastFirebaseData,editingAlias)) return;
+    const acc = lastFirebaseData[editingAlias];
+    const key = encodeKey(customKey(editingAlias,acc));
+    const name = readCustom(getCustomizations(),editingAlias,acc).name || editingAlias;
+    if (!confirm('¿Eliminar del panel la cuenta ' + name + '? Se ocultará en ambas PC. No se borrarán datos de MT5 ni personalizaciones.')) return;
+    queueWrite(db.ref("personalizaciones"),{["ocultas/" + key]:true});
+    closeModal();
+}
+function restoreAccounts() {
+    if (!syncReady) return;
+    const count = Object.keys(hiddenAccounts).filter(k => hiddenAccounts[k]).length;
+    if (!count) { alert("No hay cuentas eliminadas del panel."); return; }
+    if (confirm("¿Recuperar las " + count + " cuentas eliminadas del panel?")) {
+        queueWrite(db.ref("personalizaciones"),{ocultas:null});
+        closeSettingsModal();
+    }
+}
 function renderAccount(alias,acc,custom) {
 
     const accountName = custom.name || acc.alias || alias;
@@ -1155,7 +1193,7 @@ function renderAccount(alias,acc,custom) {
     const borderColor = performance >= 0 ? "var(--green)" : "var(--red)";
 
     return `
-    <div class="account-row" data-manager="${escapeHtml(managerName)}" style="border-left-color:${borderColor}">
+    <div class="account-row" data-account-key="${escapeHtml(encodeKey(customKey(alias,acc)))}" data-manager="${escapeHtml(managerName)}" style="border-left-color:${borderColor}">
 
         <div class="avatar"
              data-edit-alias="${escapeHtml(alias)}"
@@ -1163,8 +1201,8 @@ function renderAccount(alias,acc,custom) {
             ${avatarHtml}
         </div>
 
-        <div class="name-badge"
-             title="${escapeHtml(accountName)} | Gestor: ${escapeHtml(managerName)}"
+        <div class="name-badge" draggable="true"
+             title="Arrastra para cambiar el orden | ${escapeHtml(accountName)} | Gestor: ${escapeHtml(managerName)}"
              style="background-color:${nameColor};color:${badgeTextColor(nameColor)}">
             ${escapeHtml(accountName)}
         </div>
@@ -1295,7 +1333,7 @@ function applyFilter() {
 
 async function fetchMT5Data() {
 
-    if (!syncReady || fetchInProgress) return;
+    if (!syncReady || fetchInProgress || draggingKey !== null) return;
     const fetchVersion = sessionVersion;
 
     fetchInProgress = true;
@@ -1342,12 +1380,12 @@ async function fetchMT5Data() {
 
         let html = "";
 
-        for (const alias of buildRows(data)) {
+        for (const alias of orderedAliases(data)) {
             const acc = data[alias] || {};
             html += renderAccount(alias,acc,readCustom(customData,alias,acc));
         }
 
-        listEl.innerHTML = html;
+        listEl.innerHTML = html || '<div class="empty-state">No hay cuentas visibles. Puedes recuperarlas desde Configuración visual.</div>';
 
         // Restaurar el campo activo después de actualizar la tabla.
         if (focusedAlias !== null) {
@@ -1647,6 +1685,54 @@ getElement("input-avatar-file").addEventListener("change",event => {
     });
 });
 
+// Arrastre delegado: el panel puede moverse a la ventana flotante.
+const dragList = getElement("accountsList");
+function finishDrag() {
+    draggingKey = null;
+    dragList.querySelectorAll(".drag-source,.drag-target").forEach(row => row.classList.remove("drag-source","drag-target"));
+    fetchMT5Data();
+}
+dragList.addEventListener("dragstart",event => {
+    const badge = event.target.closest('.name-badge[draggable="true"]');
+    if (!badge || !syncReady) { event.preventDefault(); return; }
+    const row = badge.closest(".account-row");
+    draggingKey = row.dataset.accountKey;
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain",draggingKey);
+    row.classList.add("drag-source");
+});
+dragList.addEventListener("dragover",event => {
+    if (draggingKey === null) return;
+    const row = event.target.closest(".account-row");
+    if (!row || row.style.display === "none") return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    dragList.querySelectorAll(".drag-target").forEach(el => el.classList.remove("drag-target"));
+    row.classList.add("drag-target");
+});
+dragList.addEventListener("drop",event => {
+    if (draggingKey === null) return;
+    event.preventDefault();
+    const row = event.target.closest(".account-row");
+    if (!row) { finishDrag(); return; }
+    const visible = [...dragList.querySelectorAll(".account-row")].filter(el => el.style.display !== "none").map(el => el.dataset.accountKey);
+    const from = visible.indexOf(draggingKey), to = visible.indexOf(row.dataset.accountKey);
+    if (from >= 0 && to >= 0 && from !== to) {
+        const all = orderedAliases(lastFirebaseData,true).map(alias => encodeKey(customKey(alias,lastFirebaseData[alias])));
+        const moved = [...visible]; moved.splice(from,1); moved.splice(to,0,draggingKey);
+        const slots = new Set(visible); let i = 0;
+        const order = all.map(key => slots.has(key) ? moved[i++] : key);
+        // No guardar si una cuenta desapareció durante el arrastre.
+        if (i === visible.length && order.every(key => typeof key === "string")) {
+            const previous = accountOrder.filter(key => !all.includes(key));
+            queueWrite(db.ref("personalizaciones"),{orden:[...order,...previous]});
+        }
+    }
+    finishDrag();
+});
+dragList.addEventListener("dragend",finishDrag);
+getElement("deleteAccountBtn").addEventListener("click",deleteAccount);
+getElement("restoreAccountsBtn").addEventListener("click",restoreAccounts);
 getElement("input-name-color").addEventListener("input",updateColorPreview);
 getElement("input-custom-name").addEventListener("input",updateColorPreview);
 getElement("cancelEditBtn").addEventListener("click",closeModal);
