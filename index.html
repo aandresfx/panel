@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>💻 Monitoreo</title>
+<title>馃捇 Monitoreo</title>
 
 <style>
 :root {
@@ -101,13 +101,13 @@ body {
         60px      /* balance % */
         85px      /* actual USD */
         60px      /* actual % */
-        85px      /* pérdida USD */
-        60px      /* pérdida % */
+        85px      /* p茅rdida USD */
+        60px      /* p茅rdida % */
         85px      /* ganancia USD */
         60px      /* ganancia % */
         60px      /* R:R */
         70px      /* objetivo */
-        70px      /* límite */
+        70px      /* l铆mite */
         85px      /* restante USD */
         65px      /* restante % */
         240px     /* progreso */
@@ -142,7 +142,7 @@ body {
     background-color: rgba(255, 255, 255, 0.03);
 }
 
-/* Resaltado de columnas específicas */
+/* Resaltado de columnas espec铆ficas */
 .col-highlight {
     background-color: rgba(255, 255, 255, 0.05);
     border-left: 1px solid rgba(255, 255, 255, 0.1);
@@ -219,7 +219,7 @@ body {
     font-weight:normal;
 }
 
-/* Barra de progreso: 0% al centro, límite a la izquierda, objetivo a la derecha */
+/* Barra de progreso: 0% al centro, l铆mite a la izquierda, objetivo a la derecha */
 .progress {
     display:flex;
     align-items:center;
@@ -409,22 +409,38 @@ body.pip-mode .panel {
 }
 
 body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
+#authGate { margin:auto; width:min(380px,100%); padding:24px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; text-align:center; }
+#authGate p { font-size:13px; overflow-wrap:anywhere; }
+#authControls { display:flex; gap:8px; align-items:center; font-size:11px; }
+#syncStatus { color:var(--text-muted); }
+[hidden] { display:none !important; }
 </style>
 </head>
 
 <body>
+<section id="authGate">
+    <h2>Monitoreo de inversiones</h2>
+    <p id="authMessage" role="status">Comprobando sesi贸n...</p>
+    <button id="googleLogin" class="btn-pip" disabled>Continuar con Google</button>
+    <button id="retrySync" class="btn-pip" hidden>Reintentar conexi贸n</button>
+    <button id="gateLogout" class="btn-cancel" hidden>Cerrar sesi贸n</button>
+</section>
 
-<div class="header-container">
+<div class="header-container" id="panelHeader" hidden>
     <div class="filters">
-        <label for="filterManager">👤 Gestor:</label>
+        <label for="filterManager">馃懁 Gestor:</label>
         <select id="filterManager" onchange="applyFilter()">
             <option value="all">Todos los Gestores</option>
         </select>
     </div>
-    <button class="btn-pip" id="pipBtn">📌 Abrir Ventana Flotante</button>
+    <div id="authControls">
+        <span id="syncStatus" role="status"></span>
+        <button class="btn-pip" id="pipBtn">馃搶 Abrir Ventana Flotante</button>
+        <button class="btn-cancel" id="logoutBtn">Cerrar sesi贸n</button>
+    </div>
 </div>
 
-<div class="panel" id="mainPanel">
+<div class="panel" id="mainPanel" hidden>
     <div class="table-scroll">
         <div class="table-content">
 
@@ -438,18 +454,18 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
                 <span>%</span>
                 <span>Actual</span>
                 <span>%</span>
-                <span>Pérdida</span>
+                <span>P茅rdida</span>
                 <span>%</span>
                 <span>Ganancia</span>
                 <span>%</span>
                 <span>R:R</span>
                 <span>Objetivo</span>
-                <span>Límite</span>
+                <span>L铆mite</span>
                 <span>Restante</span>
                 <span>%</span>
                 <span>Progreso</span>
                 <button class="settings-button" id="settingsBtn"
-                        type="button" title="Configuración visual">⚙</button>
+                        type="button" title="Configuraci贸n visual">鈿?/button>
             </div>
 
             <div id="accountsList">
@@ -460,7 +476,7 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
     </div>
 </div>
 
-<!-- Modal de personalización de cuenta -->
+<!-- Modal de personalizaci贸n de cuenta -->
 <div class="modal" id="editModal">
     <div class="modal-content">
 
@@ -472,7 +488,7 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
         <input type="text" id="input-custom-name" placeholder="Ej: Moneta" maxlength="40">
         
         <label style="font-size:10px;color:var(--card-muted)">Gestor / Inversor:</label>
-        <input type="text" id="input-manager" placeholder="Ej: Juan Pérez" maxlength="40">
+        <input type="text" id="input-manager" placeholder="Ej: Juan P茅rez" maxlength="40">
 
         <label style="font-size:10px;color:var(--card-muted)">Color de fondo del nombre:</label>
         <div class="color-picker-row">
@@ -502,15 +518,15 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
     </div>
 </div>
 
-<!-- Modal de configuración general -->
+<!-- Modal de configuraci贸n general -->
 <div class="modal" id="settingsModal">
     <div class="modal-content">
 
-        <h3 style="margin:0;font-size:13px;color:var(--blue)">Configuración visual</h3>
+        <h3 style="margin:0;font-size:13px;color:var(--blue)">Configuraci贸n visual</h3>
 
         <p class="config-description">
-            Estos colores se aplicarán al panel y también a la ventana flotante.
-            Los cambios quedarán guardados en este navegador.
+            Estos colores se aplicar谩n al panel y tambi茅n a la ventana flotante.
+            Los cambios se sincronizar谩n con Firebase y se conservar谩 un respaldo local.
         </p>
 
         <label style="font-size:10px;color:var(--card-muted)">Color del fondo general:</label>
@@ -533,6 +549,9 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
     </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
 "use strict";
 
@@ -568,18 +587,210 @@ function getElement(id) {
 // PERSONALIZACIONES
 // -------------------------------------
 
-function getCustomizations() {
+// El respaldo original nunca se sobrescribe durante la migraci贸n.
+const firebaseConfig = {
+    apiKey: "AIzaSyD7_ntRrkEO-tnFgFI9ukLwbStpWnEXLR4",
+    authDomain: "c3mercadosevolutivos.firebaseapp.com",
+    databaseURL: "https://c3mercadosevolutivos-default-rtdb.firebaseio.com",
+    projectId: "c3mercadosevolutivos",
+    storageBucket: "c3mercadosevolutivos.firebasestorage.app",
+    messagingSenderId: "299770608487",
+    appId: "1:299770608487:web:c15267ae870b9df21c8dc2"
+};
+let auth, db, syncUser = null, syncReady = false, sessionVersion = 0;
+let customCache = {}, themeCache = {...DEFAULT_THEME};
+let subscriptions = [], pendingWrites = 0, connected = false, writeError = "";
+const fields = ["name","manager","avatar","nameColor","objectivePercent","limitPercent"];
+const localRead = key => {
+    try { return JSON.parse(localStorage.getItem(key)) || {}; }
+    catch(error) { return {}; }
+};
+function localBackup() {
+    if (!syncUser) return;
     try {
-        return JSON.parse(localStorage.getItem("mt5_customizations")) || {};
-    } catch(error) {
-        console.error("Error leyendo personalizaciones:",error);
-        return {};
+        localStorage.setItem("mt5_sync_backup_" + syncUser.uid, JSON.stringify({personalizaciones:customCache,configuracion:themeCache}));
+    } catch(error) { console.warn("Respaldo local no disponible",error); }
+}
+// Codificar las claves evita los caracteres prohibidos por Realtime Database.
+function encodeKey(key) { return "k_" + encodeURIComponent(key).replace(/\./g,"%2E"); }
+function decodeKey(key) { return decodeURIComponent(key.slice(2)); }
+function cleanAccount(value) {
+    const out = {};
+    if (value && typeof value === "object") for (const field of fields) {
+        if (typeof value[field] === "string" || typeof value[field] === "number") out[field] = String(value[field]);
     }
+    return out;
 }
-
+function encodeAccounts(data) {
+    const out = {};
+    for (const [key,value] of Object.entries(data || {})) {
+        const clean = cleanAccount(value);
+        if (Object.keys(clean).length) out[encodeKey(key)] = clean;
+    }
+    return out;
+}
+function decodeAccounts(data) {
+    const out = Object.create(null);
+    for (const [key,value] of Object.entries(data || {})) {
+        if (!key.startsWith("k_")) continue;
+        try { out[decodeKey(key)] = cleanAccount(value); } catch(error) { console.warn(error); }
+    }
+    return out;
+}
+function getCustomizations() { return JSON.parse(JSON.stringify(customCache)); }
+function updateSyncStatus() {
+    const status = document.getElementById("syncStatus");
+    if (!syncReady) { status.textContent = ""; return; }
+    status.textContent = writeError || (pendingWrites ? "Guardando cambios鈥? : connected ? "鈼?Sincronizado" : "Sin conexi贸n a Firebase");
+    status.style.color = writeError ? "var(--red)" : connected && !pendingWrites ? "var(--green)" : "var(--text-muted)";
+}
+function queueWrite(ref, patch) {
+    if (!syncReady || !syncUser) throw new Error("Sesi贸n no disponible");
+    const version = sessionVersion;
+    pendingWrites++;
+    updateSyncStatus();
+    ref.update(patch).then(() => {
+        if (version !== sessionVersion) return;
+        pendingWrites--;
+        localBackup();
+        updateSyncStatus();
+    }).catch(error => {
+        if (version !== sessionVersion) return;
+        pendingWrites--;
+        writeError = "Error al guardar: " + (error.code || error.message);
+        console.error(error);
+        updateSyncStatus();
+        alert("No se pudo sincronizar el cambio. Revisa la conexi贸n o los permisos y vuelve a intentarlo.");
+    });
+}
 function saveCustomizations(data) {
-    localStorage.setItem("mt5_customizations",JSON.stringify(data));
+    if (!syncReady) throw new Error("Sincronizaci贸n no disponible");
+    const patch = {};
+    for (const key of Object.keys(data)) {
+        const before = customCache[key] || {};
+        const after = cleanAccount(data[key]);
+        for (const field of fields) if (Object.hasOwn(after,field) && before[field] !== after[field]) {
+            patch["datos/" + encodeKey(key) + "/" + field] = after[field];
+        }
+    }
+    if (!Object.keys(patch).length) return;
+    queueWrite(db.ref("personalizaciones"),patch);
+    customCache = decodeAccounts(encodeAccounts(data));
+    localBackup();
 }
+function cleanTheme(saved) {
+    return {
+        main:/^#[0-9a-fA-F]{6}$/.test(saved?.main || "") ? saved.main : DEFAULT_THEME.main,
+        card:/^#[0-9a-fA-F]{6}$/.test(saved?.card || "") ? saved.card : DEFAULT_THEME.card
+    };
+}
+function stopSubscriptions() { for (const stop of subscriptions) stop(); subscriptions = []; }
+function subscribe(ref, callback, version) {
+    const listener = snap => { if (version === sessionVersion) callback(snap); };
+    ref.on("value",listener,error => {
+        if (version !== sessionVersion) return;
+        failSession(error);
+    });
+    subscriptions.push(() => ref.off("value",listener));
+}
+function hidePanel() {
+    syncReady = false;
+    if (pipWindow && !pipWindow.closed) pipWindow.close();
+    document.getElementById("panelHeader").hidden = true;
+    const panel = getElement("mainPanel") || document.getElementById("mainPanel");
+    if (panel) panel.hidden = true;
+    const list = getElement("accountsList");
+    if (list) list.innerHTML = '<div class="empty-state">Conectando con las cuentas...</div>';
+    for (const id of ["editModal","settingsModal"]) { const el = getElement(id); if (el) el.style.display = "none"; }
+    document.getElementById("authGate").hidden = false;
+    customCache = {}; themeCache = {...DEFAULT_THEME}; lastFirebaseData = {};
+    window.lastFirebaseData = {};
+    applyTheme();
+}
+function failSession(error) {
+    console.error(error);
+    sessionVersion++;
+    stopSubscriptions();
+    hidePanel();
+    document.getElementById("authMessage").textContent = "No se pudo acceder a la configuraci贸n: " + (error.code || error.message || error);
+    document.getElementById("retrySync").hidden = !syncUser;
+    document.getElementById("gateLogout").hidden = !syncUser;
+}
+async function startSession(user) {
+    const version = ++sessionVersion;
+    stopSubscriptions();
+    hidePanel();
+    syncUser = user; pendingWrites = 0; connected = false; writeError = "";
+    const message = document.getElementById("authMessage");
+    document.getElementById("googleLogin").hidden = !!user;
+    document.getElementById("retrySync").hidden = true;
+    document.getElementById("gateLogout").hidden = !user;
+    if (!user) { message.textContent = "Inicia sesi贸n con tu cuenta de Google autorizada."; return; }
+    message.textContent = "Comprobando permisos y sincronizando configuraciones鈥?;
+    try {
+        const customRef = db.ref("personalizaciones"), themeRef = db.ref("configuracion");
+        // Primero comprobar ambos permisos; no se muestran datos privados sin autorizaci贸n.
+        const [remoteCustom,remoteTheme] = await Promise.all([customRef.get(),themeRef.get()]);
+        if (version !== sessionVersion) return;
+        const legacy = encodeAccounts(localRead("mt5_customizations"));
+        const legacyTheme = localRead("mt5_panel_settings");
+        // Solo la primera inicializaci贸n con datos locales puede migrar; lo remoto nunca se reemplaza.
+        if (!remoteCustom.exists() && Object.keys(legacy).length) {
+            await customRef.transaction(current => current === null ? {datos:legacy,migrado:true} : undefined,undefined,false);
+        }
+        if (version !== sessionVersion) return;
+        if (!remoteTheme.exists() && Object.keys(legacyTheme).length) {
+            await themeRef.transaction(current => current === null ? cleanTheme(legacyTheme) : undefined,undefined,false);
+        }
+        if (version !== sessionVersion) return;
+        const [currentCustom,currentTheme] = await Promise.all([customRef.get(),themeRef.get()]);
+        if (version !== sessionVersion) return;
+        customCache = decodeAccounts(currentCustom.val()?.datos);
+        themeCache = cleanTheme(currentTheme.val());
+        syncReady = true;
+        localBackup();
+        document.getElementById("authGate").hidden = true;
+        document.getElementById("panelHeader").hidden = false;
+        document.getElementById("mainPanel").hidden = false;
+        applyTheme();
+        subscribe(customRef,snap => {
+            customCache = decodeAccounts(snap.val()?.datos);
+            localBackup(); updateManagerFilter(); fetchMT5Data();
+        },version);
+        subscribe(themeRef,snap => { themeCache = cleanTheme(snap.val()); localBackup(); applyTheme(); },version);
+        subscribe(db.ref(".info/connected"),snap => { connected = snap.val() === true; updateSyncStatus(); },version);
+        updateSyncStatus();
+        fetchMT5Data();
+    } catch(error) { if (version === sessionVersion) failSession(error); }
+}
+function initializeSync() {
+    if (typeof firebase === "undefined") { failSession(new Error("No se pudo cargar Firebase. Recarga la p谩gina.")); return; }
+    try {
+        firebase.initializeApp(firebaseConfig);
+        auth = firebase.auth(); db = firebase.database();
+        const login = document.getElementById("googleLogin");
+        login.disabled = false;
+        login.onclick = async () => {
+            login.disabled = true;
+            try {
+                await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+                await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+            } catch(error) { document.getElementById("authMessage").textContent = "Error de acceso: " + (error.code || error.message); }
+            finally { login.disabled = false; }
+        };
+        const logout = async () => {
+            if (pendingWrites && !confirm("Hay cambios sin confirmar. 驴Cerrar sesi贸n de todos modos?")) return;
+            try { await auth.signOut(); } catch(error) { alert(error.message); }
+        };
+        document.getElementById("logoutBtn").onclick = logout;
+        document.getElementById("gateLogout").onclick = logout;
+        document.getElementById("retrySync").onclick = () => startSession(auth.currentUser);
+        auth.onAuthStateChanged(startSession,failSession);
+    } catch(error) { failSession(error); }
+}
+window.addEventListener("beforeunload",event => {
+    if (pendingWrites) { event.preventDefault(); event.returnValue = ""; }
+});
 
 function customKey(alias,acc) {
     const n = acc && acc.cuenta;
@@ -590,20 +801,7 @@ function readCustom(all,alias,acc) {
     return all[customKey(alias,acc)] || all[alias] || {};
 }
 
-function getThemeSettings() {
-    try {
-        const saved = JSON.parse(localStorage.getItem("mt5_panel_settings")) || {};
-
-        return {
-            main:/^#[0-9a-fA-F]{6}$/.test(saved.main || "")
-                ? saved.main : DEFAULT_THEME.main,
-            card:/^#[0-9a-fA-F]{6}$/.test(saved.card || "")
-                ? saved.card : DEFAULT_THEME.card
-        };
-    } catch(error) {
-        return {...DEFAULT_THEME};
-    }
-}
+function getThemeSettings() { return {...themeCache}; }
 
 function luminance(hex) {
     const c = [1,3,5].map(i => {
@@ -660,7 +858,12 @@ function saveThemeSettings() {
     const main = getElement("input-main-bg").value;
     const card = getElement("input-card-bg").value;
 
-    localStorage.setItem("mt5_panel_settings",JSON.stringify({main,card}));
+    const patch = {};
+    if (main !== themeCache.main) patch.main = main;
+    if (card !== themeCache.card) patch.card = card;
+    if (Object.keys(patch).length) queueWrite(db.ref("configuracion"),patch);
+    themeCache = {main,card};
+    localBackup();
     applyTheme();
 }
 
@@ -717,7 +920,7 @@ function valueClass(value) {
 
 
 // -------------------------------------
-// OBJETIVO, LÍMITE Y PROGRESO
+// OBJETIVO, L脥MITE Y PROGRESO
 // -------------------------------------
 
 function parsePct(value) {
@@ -764,13 +967,13 @@ function buildProgress(performance,goalRaw,limitRaw) {
 
     return `
     <div class="progress" title="Balance cerrado: ${formatPercent(performance)}">
-        <span class="plim neg">${limit ? "-" + limit + "%" : "—"}</span>
+        <span class="plim neg">${limit ? "-" + limit + "%" : "鈥?}</span>
         <div class="pbar">
             <div class="pfill-loss" style="width:${loss}%"></div>
             <div class="pfill-gain" style="width:${gain}%"></div>
             <div class="pmid"></div>
         </div>
-        <span class="plim pos">${goal ? "+" + goal + "%" : "—"}</span>
+        <span class="plim pos">${goal ? "+" + goal + "%" : "鈥?}</span>
     </div>
     <div class="ptext">${text}</div>`;
 }
@@ -813,9 +1016,9 @@ function refreshDerived(row,alias) {
     const usdCell = row.querySelector(".rem-usd");
 
     pctCell.textContent = objective
-        ? objective.remainingPct.toFixed(2) + "%" : "—";
+        ? objective.remainingPct.toFixed(2) + "%" : "鈥?;
     usdCell.textContent = objective
-        ? formatMoney(objective.remainingUSD) : "—";
+        ? formatMoney(objective.remainingUSD) : "鈥?;
 
     pctCell.className = "value rem-pct col-highlight " + cls;
     usdCell.className = "value rem-usd col-highlight " + cls;
@@ -882,7 +1085,7 @@ function renderAccount(alias,acc,custom) {
         ? toNumber(acc.actual)
         : equity - balance;
 
-    const instrument = isActive(acc) && acc.simbolo ? acc.simbolo : "—";
+    const instrument = isActive(acc) && acc.simbolo ? acc.simbolo : "鈥?;
 
     const hasToday = acc.hoy !== undefined && acc.hoy !== null && acc.hoy !== "";
     const today = hasToday ? toNumber(acc.hoy) : 0;
@@ -938,11 +1141,11 @@ function renderAccount(alias,acc,custom) {
         </div>
 
         <div class="value ${hasToday ? valueClass(today) : "neutral"}">
-            ${hasToday ? formatSignedMoney(today) : "—"}
+            ${hasToday ? formatSignedMoney(today) : "鈥?}
         </div>
 
         <div class="value ${hasToday ? valueClass(todayPct) : "neutral"}">
-            ${hasToday ? formatPercent(todayPct) : "—"}
+            ${hasToday ? formatPercent(todayPct) : "鈥?}
         </div>
 
         <div class="balance">${formatMoney(balance)}</div>
@@ -951,7 +1154,7 @@ function renderAccount(alias,acc,custom) {
             ${formatPercent(performance)}
         </div>
 
-        <!-- COLUMNAS RESALTADAS: ACTUAL, PÉRDIDA, GANANCIA -->
+        <!-- COLUMNAS RESALTADAS: ACTUAL, P脡RDIDA, GANANCIA -->
         <div class="value col-highlight ${valueClass(floating)}">
             ${formatSignedMoney(floating)}
         </div>
@@ -967,7 +1170,7 @@ function renderAccount(alias,acc,custom) {
         <div class="value col-highlight positive">+${gainPct.toFixed(2)}%</div>
 
         <div class="value neutral">
-            ${riskReward !== null ? "1:" + riskReward.toFixed(2) : "—"}
+            ${riskReward !== null ? "1:" + riskReward.toFixed(2) : "鈥?}
         </div>
 
         <input type="text" inputmode="decimal" autocomplete="off"
@@ -984,14 +1187,14 @@ function renderAccount(alias,acc,custom) {
                data-goal-alias="${escapeHtml(alias)}"
                value="${escapeHtml(limitValue)}"
                placeholder="%"
-               title="Pérdida máxima permitida">
+               title="P茅rdida m谩xima permitida">
 
         <div class="value rem-usd col-highlight ${remainingUSD !== null ? "positive" : "neutral"}">
-            ${remainingUSD !== null ? formatMoney(remainingUSD) : "—"}
+            ${remainingUSD !== null ? formatMoney(remainingUSD) : "鈥?}
         </div>
 
         <div class="value rem-pct col-highlight ${remainingPct !== null ? "positive" : "neutral"}">
-            ${remainingPct !== null ? remainingPct.toFixed(2) + "%" : "—"}
+            ${remainingPct !== null ? remainingPct.toFixed(2) + "%" : "鈥?}
         </div>
 
         <div class="progress-cell">
@@ -1013,7 +1216,7 @@ function updateManagerFilter() {
     const customData = getCustomizations();
     const managers = new Set();
     
-    // Extraer todos los gestores únicos
+    // Extraer todos los gestores 煤nicos
     for (const key in customData) {
         if (customData[key].manager) {
             managers.add(customData[key].manager);
@@ -1033,7 +1236,7 @@ function updateManagerFilter() {
         select.appendChild(opt);
     });
 
-    select.value = currentVal;
+    select.value = Array.from(select.options).some(opt => opt.value === currentVal) ? currentVal : "all";
 }
 
 function applyFilter() {
@@ -1054,12 +1257,13 @@ function applyFilter() {
 
 
 // -------------------------------------
-// ACTUALIZACIÓN FIREBASE
+// ACTUALIZACI脫N FIREBASE
 // -------------------------------------
 
 async function fetchMT5Data() {
 
-    if (fetchInProgress) return;
+    if (!syncReady || fetchInProgress) return;
+    const fetchVersion = sessionVersion;
 
     fetchInProgress = true;
 
@@ -1098,6 +1302,8 @@ async function fetchMT5Data() {
         }
 
         const data = await response.json();
+        if (!syncReady || fetchVersion !== sessionVersion) return;
+        if (listEl !== getElement("accountsList")) return;
 
         lastFirebaseData = data || {};
         window.lastFirebaseData = lastFirebaseData;
@@ -1119,7 +1325,7 @@ async function fetchMT5Data() {
 
         listEl.innerHTML = html;
 
-        // Restaurar el campo activo después de actualizar la tabla.
+        // Restaurar el campo activo despu茅s de actualizar la tabla.
         if (focusedAlias !== null) {
 
             const inputs = listEl.querySelectorAll(".objective-input");
@@ -1130,7 +1336,7 @@ async function fetchMT5Data() {
                     input.getAttribute("data-goal-alias") === focusedAlias &&
                     input.getAttribute("data-field") === focusedField
                 ) {
-                    input.value = focusedValue;
+                    // El valor renderizado procede de la cach茅 sincronizada.
                     input.focus();
 
                     if (selectionStart !== null && selectionEnd !== null) {
@@ -1286,7 +1492,7 @@ function saveCustomData() {
     const newManager = getElement("input-manager").value.trim();
 
     if (!newName) {
-        alert("El nombre no puede estar vacío.");
+        alert("El nombre no puede estar vac铆o.");
         return;
     }
 
@@ -1319,7 +1525,7 @@ function saveCustomData() {
         saveCustomizations(data);
     } catch(error) {
         console.error(error);
-        alert("No se pudieron guardar los cambios: el almacenamiento del navegador está lleno.");
+        alert("No se pudieron guardar los cambios. Comprueba la sesi贸n y la conexi贸n.");
         return;
     }
 
@@ -1329,7 +1535,7 @@ function saveCustomData() {
 
 
 // -------------------------------------
-// MODAL DE CONFIGURACIÓN
+// MODAL DE CONFIGURACI脫N
 // -------------------------------------
 
 function openSettingsModal() {
@@ -1397,7 +1603,7 @@ getElement("input-avatar-file").addEventListener("change",event => {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-        alert("Selecciona una imagen válida.");
+        alert("Selecciona una imagen v谩lida.");
         event.target.value = "";
         return;
     }
@@ -1428,7 +1634,7 @@ getElement("editModal").addEventListener("click",event => {
 
 
 // -------------------------------------
-// EVENTOS DE CONFIGURACIÓN
+// EVENTOS DE CONFIGURACI脫N
 // -------------------------------------
 
 getElement("settingsBtn").addEventListener("click",openSettingsModal);
@@ -1451,7 +1657,7 @@ getElement("settingsModal").addEventListener("click",event => {
 getElement("pipBtn").addEventListener("click",async () => {
 
     if (!("documentPictureInPicture" in window)) {
-        alert("Tu navegador no soporta esta función. Usa Chrome o Edge.");
+        alert("Tu navegador no soporta esta funci贸n. Usa Chrome o Edge.");
         return;
     }
 
@@ -1498,6 +1704,7 @@ getElement("pipBtn").addEventListener("click",async () => {
 
             activeDocument = document;
             pipWindow = null;
+            panel.hidden = !syncReady;
 
             applyTheme();
             fetchMT5Data();
@@ -1517,9 +1724,7 @@ getElement("pipBtn").addEventListener("click",async () => {
 // -------------------------------------
 
 applyTheme();
-fetchMT5Data();
-shrinkStoredAvatars();
-
+initializeSync();
 setInterval(fetchMT5Data,REFRESH_INTERVAL);
 
 </script>
