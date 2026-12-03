@@ -2,8 +2,9 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>馃捇 Monitoreo</title>
+<title>💻 Monitoreo</title>
 
 <style>
 :root {
@@ -101,13 +102,13 @@ body {
         60px      /* balance % */
         85px      /* actual USD */
         60px      /* actual % */
-        85px      /* p茅rdida USD */
-        60px      /* p茅rdida % */
+        85px      /* pérdida USD */
+        60px      /* pérdida % */
         85px      /* ganancia USD */
         60px      /* ganancia % */
         60px      /* R:R */
         70px      /* objetivo */
-        70px      /* l铆mite */
+        70px      /* límite */
         85px      /* restante USD */
         65px      /* restante % */
         240px     /* progreso */
@@ -142,7 +143,7 @@ body {
     background-color: rgba(255, 255, 255, 0.03);
 }
 
-/* Resaltado de columnas espec铆ficas */
+/* Resaltado de columnas específicas */
 .col-highlight {
     background-color: rgba(255, 255, 255, 0.05);
     border-left: 1px solid rgba(255, 255, 255, 0.1);
@@ -219,7 +220,7 @@ body {
     font-weight:normal;
 }
 
-/* Barra de progreso: 0% al centro, l铆mite a la izquierda, objetivo a la derecha */
+/* Barra de progreso: 0% al centro, límite a la izquierda, objetivo a la derecha */
 .progress {
     display:flex;
     align-items:center;
@@ -420,23 +421,23 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
 <body>
 <section id="authGate">
     <h2>Monitoreo de inversiones</h2>
-    <p id="authMessage" role="status">Comprobando sesi贸n...</p>
-    <button id="googleLogin" class="btn-pip" disabled>Continuar con Google</button>
-    <button id="retrySync" class="btn-pip" hidden>Reintentar conexi贸n</button>
-    <button id="gateLogout" class="btn-cancel" hidden>Cerrar sesi贸n</button>
+    <p id="authMessage" role="status">Comprobando sesi&oacute;n...</p>
+    <button id="googleLogin" class="btn-pip">Continuar con Google</button>
+    <button id="retrySync" class="btn-pip" hidden>Reintentar conexión</button>
+    <button id="gateLogout" class="btn-cancel" hidden>Cerrar sesión</button>
 </section>
 
 <div class="header-container" id="panelHeader" hidden>
     <div class="filters">
-        <label for="filterManager">馃懁 Gestor:</label>
+        <label for="filterManager">👤 Gestor:</label>
         <select id="filterManager" onchange="applyFilter()">
             <option value="all">Todos los Gestores</option>
         </select>
     </div>
     <div id="authControls">
         <span id="syncStatus" role="status"></span>
-        <button class="btn-pip" id="pipBtn">馃搶 Abrir Ventana Flotante</button>
-        <button class="btn-cancel" id="logoutBtn">Cerrar sesi贸n</button>
+        <button class="btn-pip" id="pipBtn">📌 Abrir Ventana Flotante</button>
+        <button class="btn-cancel" id="logoutBtn">Cerrar sesión</button>
     </div>
 </div>
 
@@ -454,18 +455,18 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
                 <span>%</span>
                 <span>Actual</span>
                 <span>%</span>
-                <span>P茅rdida</span>
+                <span>Pérdida</span>
                 <span>%</span>
                 <span>Ganancia</span>
                 <span>%</span>
                 <span>R:R</span>
                 <span>Objetivo</span>
-                <span>L铆mite</span>
+                <span>Límite</span>
                 <span>Restante</span>
                 <span>%</span>
                 <span>Progreso</span>
                 <button class="settings-button" id="settingsBtn"
-                        type="button" title="Configuraci贸n visual">鈿?/button>
+                        type="button" title="Configuración visual">⚙</button>
             </div>
 
             <div id="accountsList">
@@ -476,7 +477,7 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
     </div>
 </div>
 
-<!-- Modal de personalizaci贸n de cuenta -->
+<!-- Modal de personalización de cuenta -->
 <div class="modal" id="editModal">
     <div class="modal-content">
 
@@ -488,7 +489,7 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
         <input type="text" id="input-custom-name" placeholder="Ej: Moneta" maxlength="40">
         
         <label style="font-size:10px;color:var(--card-muted)">Gestor / Inversor:</label>
-        <input type="text" id="input-manager" placeholder="Ej: Juan P茅rez" maxlength="40">
+        <input type="text" id="input-manager" placeholder="Ej: Juan Pérez" maxlength="40">
 
         <label style="font-size:10px;color:var(--card-muted)">Color de fondo del nombre:</label>
         <div class="color-picker-row">
@@ -518,15 +519,15 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
     </div>
 </div>
 
-<!-- Modal de configuraci贸n general -->
+<!-- Modal de configuración general -->
 <div class="modal" id="settingsModal">
     <div class="modal-content">
 
-        <h3 style="margin:0;font-size:13px;color:var(--blue)">Configuraci贸n visual</h3>
+        <h3 style="margin:0;font-size:13px;color:var(--blue)">Configuración visual</h3>
 
         <p class="config-description">
-            Estos colores se aplicar谩n al panel y tambi茅n a la ventana flotante.
-            Los cambios se sincronizar谩n con Firebase y se conservar谩 un respaldo local.
+            Estos colores se aplicarán al panel y también a la ventana flotante.
+            Los cambios se sincronizarán con Firebase y se conservará un respaldo local.
         </p>
 
         <label style="font-size:10px;color:var(--card-muted)">Color del fondo general:</label>
@@ -549,9 +550,13 @@ body.pip-mode .table-scroll { overflow:auto; flex-grow:1; }
     </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+(function(){
+ const message = document.getElementById("authMessage");
+ window.addEventListener("error", function(e){ if(e.message) message.textContent = "Error JavaScript: " + e.message; });
+ document.getElementById("googleLogin").onclick = function(){ message.textContent = "Firebase todavia no esta listo. Comprueba la conexion y recarga la pagina."; };
+})();
+</script>
 <script>
 "use strict";
 
@@ -587,7 +592,7 @@ function getElement(id) {
 // PERSONALIZACIONES
 // -------------------------------------
 
-// El respaldo original nunca se sobrescribe durante la migraci贸n.
+// El respaldo original nunca se sobrescribe durante la migración.
 const firebaseConfig = {
     apiKey: "AIzaSyD7_ntRrkEO-tnFgFI9ukLwbStpWnEXLR4",
     authDomain: "c3mercadosevolutivos.firebaseapp.com",
@@ -641,11 +646,11 @@ function getCustomizations() { return JSON.parse(JSON.stringify(customCache)); }
 function updateSyncStatus() {
     const status = document.getElementById("syncStatus");
     if (!syncReady) { status.textContent = ""; return; }
-    status.textContent = writeError || (pendingWrites ? "Guardando cambios鈥? : connected ? "鈼?Sincronizado" : "Sin conexi贸n a Firebase");
+    status.textContent = writeError || (pendingWrites ? "Guardando cambios…" : connected ? "● Sincronizado" : "Sin conexión a Firebase");
     status.style.color = writeError ? "var(--red)" : connected && !pendingWrites ? "var(--green)" : "var(--text-muted)";
 }
 function queueWrite(ref, patch) {
-    if (!syncReady || !syncUser) throw new Error("Sesi贸n no disponible");
+    if (!syncReady || !syncUser) throw new Error("Sesión no disponible");
     const version = sessionVersion;
     pendingWrites++;
     updateSyncStatus();
@@ -660,11 +665,11 @@ function queueWrite(ref, patch) {
         writeError = "Error al guardar: " + (error.code || error.message);
         console.error(error);
         updateSyncStatus();
-        alert("No se pudo sincronizar el cambio. Revisa la conexi贸n o los permisos y vuelve a intentarlo.");
+        alert("No se pudo sincronizar el cambio. Revisa la conexión o los permisos y vuelve a intentarlo.");
     });
 }
 function saveCustomizations(data) {
-    if (!syncReady) throw new Error("Sincronizaci贸n no disponible");
+    if (!syncReady) throw new Error("Sincronización no disponible");
     const patch = {};
     for (const key of Object.keys(data)) {
         const before = customCache[key] || {};
@@ -712,7 +717,7 @@ function failSession(error) {
     sessionVersion++;
     stopSubscriptions();
     hidePanel();
-    document.getElementById("authMessage").textContent = "No se pudo acceder a la configuraci贸n: " + (error.code || error.message || error);
+    document.getElementById("authMessage").textContent = "No se pudo acceder a la configuración: " + (error.code || error.message || error);
     document.getElementById("retrySync").hidden = !syncUser;
     document.getElementById("gateLogout").hidden = !syncUser;
 }
@@ -725,16 +730,16 @@ async function startSession(user) {
     document.getElementById("googleLogin").hidden = !!user;
     document.getElementById("retrySync").hidden = true;
     document.getElementById("gateLogout").hidden = !user;
-    if (!user) { message.textContent = "Inicia sesi贸n con tu cuenta de Google autorizada."; return; }
-    message.textContent = "Comprobando permisos y sincronizando configuraciones鈥?;
+    if (!user) { message.textContent = "Inicia sesión con tu cuenta de Google autorizada."; return; }
+    message.textContent = "Comprobando permisos y sincronizando configuraciones…";
     try {
         const customRef = db.ref("personalizaciones"), themeRef = db.ref("configuracion");
-        // Primero comprobar ambos permisos; no se muestran datos privados sin autorizaci贸n.
+        // Primero comprobar ambos permisos; no se muestran datos privados sin autorización.
         const [remoteCustom,remoteTheme] = await Promise.all([customRef.get(),themeRef.get()]);
         if (version !== sessionVersion) return;
         const legacy = encodeAccounts(localRead("mt5_customizations"));
         const legacyTheme = localRead("mt5_panel_settings");
-        // Solo la primera inicializaci贸n con datos locales puede migrar; lo remoto nunca se reemplaza.
+        // Solo la primera inicialización con datos locales puede migrar; lo remoto nunca se reemplaza.
         if (!remoteCustom.exists() && Object.keys(legacy).length) {
             await customRef.transaction(current => current === null ? {datos:legacy,migrado:true} : undefined,undefined,false);
         }
@@ -763,23 +768,43 @@ async function startSession(user) {
         fetchMT5Data();
     } catch(error) { if (version === sessionVersion) failSession(error); }
 }
-function initializeSync() {
-    if (typeof firebase === "undefined") { failSession(new Error("No se pudo cargar Firebase. Recarga la p谩gina.")); return; }
+async function initializeSync() {
+    const message = document.getElementById("authMessage");
+    const loginButton = document.getElementById("googleLogin");
+    message.textContent = "Cargando Firebase...";
+    try {
+        for (const name of ["app", "auth", "database"]) {
+            await new Promise((resolve, reject) => {
+                const script = document.createElement("script");
+                const timer = setTimeout(() => { script.remove(); reject(new Error("Tiempo de espera agotado: Firebase " + name)); }, 15000);
+                script.src = "https://www.gstatic.com/firebasejs/10.14.1/firebase-" + name + "-compat.js";
+                script.onload = () => { clearTimeout(timer); resolve(); };
+                script.onerror = () => { clearTimeout(timer); reject(new Error("No se pudo cargar Firebase " + name + ". Revisa bloqueadores o conexion.")); };
+                document.head.appendChild(script);
+            });
+        }
+    } catch(error) {
+        message.textContent = error.message;
+        loginButton.onclick = () => location.reload();
+        loginButton.textContent = "Reintentar carga";
+        return;
+    }
+    if (typeof firebase === "undefined") { failSession(new Error("No se pudo cargar Firebase. Recarga la página.")); return; }
     try {
         firebase.initializeApp(firebaseConfig);
         auth = firebase.auth(); db = firebase.database();
+        message.textContent = "Inicia sesi\u00f3n con tu cuenta de Google autorizada.";
         const login = document.getElementById("googleLogin");
         login.disabled = false;
         login.onclick = async () => {
             login.disabled = true;
             try {
-                await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
                 await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
             } catch(error) { document.getElementById("authMessage").textContent = "Error de acceso: " + (error.code || error.message); }
             finally { login.disabled = false; }
         };
         const logout = async () => {
-            if (pendingWrites && !confirm("Hay cambios sin confirmar. 驴Cerrar sesi贸n de todos modos?")) return;
+            if (pendingWrites && !confirm("Hay cambios sin confirmar. ¿Cerrar sesión de todos modos?")) return;
             try { await auth.signOut(); } catch(error) { alert(error.message); }
         };
         document.getElementById("logoutBtn").onclick = logout;
@@ -920,7 +945,7 @@ function valueClass(value) {
 
 
 // -------------------------------------
-// OBJETIVO, L脥MITE Y PROGRESO
+// OBJETIVO, LÍMITE Y PROGRESO
 // -------------------------------------
 
 function parsePct(value) {
@@ -967,13 +992,13 @@ function buildProgress(performance,goalRaw,limitRaw) {
 
     return `
     <div class="progress" title="Balance cerrado: ${formatPercent(performance)}">
-        <span class="plim neg">${limit ? "-" + limit + "%" : "鈥?}</span>
+        <span class="plim neg">${limit ? "-" + limit + "%" : "—"}</span>
         <div class="pbar">
             <div class="pfill-loss" style="width:${loss}%"></div>
             <div class="pfill-gain" style="width:${gain}%"></div>
             <div class="pmid"></div>
         </div>
-        <span class="plim pos">${goal ? "+" + goal + "%" : "鈥?}</span>
+        <span class="plim pos">${goal ? "+" + goal + "%" : "—"}</span>
     </div>
     <div class="ptext">${text}</div>`;
 }
@@ -1016,9 +1041,9 @@ function refreshDerived(row,alias) {
     const usdCell = row.querySelector(".rem-usd");
 
     pctCell.textContent = objective
-        ? objective.remainingPct.toFixed(2) + "%" : "鈥?;
+        ? objective.remainingPct.toFixed(2) + "%" : "—";
     usdCell.textContent = objective
-        ? formatMoney(objective.remainingUSD) : "鈥?;
+        ? formatMoney(objective.remainingUSD) : "—";
 
     pctCell.className = "value rem-pct col-highlight " + cls;
     usdCell.className = "value rem-usd col-highlight " + cls;
@@ -1085,7 +1110,7 @@ function renderAccount(alias,acc,custom) {
         ? toNumber(acc.actual)
         : equity - balance;
 
-    const instrument = isActive(acc) && acc.simbolo ? acc.simbolo : "鈥?;
+    const instrument = isActive(acc) && acc.simbolo ? acc.simbolo : "—";
 
     const hasToday = acc.hoy !== undefined && acc.hoy !== null && acc.hoy !== "";
     const today = hasToday ? toNumber(acc.hoy) : 0;
@@ -1141,11 +1166,11 @@ function renderAccount(alias,acc,custom) {
         </div>
 
         <div class="value ${hasToday ? valueClass(today) : "neutral"}">
-            ${hasToday ? formatSignedMoney(today) : "鈥?}
+            ${hasToday ? formatSignedMoney(today) : "—"}
         </div>
 
         <div class="value ${hasToday ? valueClass(todayPct) : "neutral"}">
-            ${hasToday ? formatPercent(todayPct) : "鈥?}
+            ${hasToday ? formatPercent(todayPct) : "—"}
         </div>
 
         <div class="balance">${formatMoney(balance)}</div>
@@ -1154,7 +1179,7 @@ function renderAccount(alias,acc,custom) {
             ${formatPercent(performance)}
         </div>
 
-        <!-- COLUMNAS RESALTADAS: ACTUAL, P脡RDIDA, GANANCIA -->
+        <!-- COLUMNAS RESALTADAS: ACTUAL, PÉRDIDA, GANANCIA -->
         <div class="value col-highlight ${valueClass(floating)}">
             ${formatSignedMoney(floating)}
         </div>
@@ -1170,7 +1195,7 @@ function renderAccount(alias,acc,custom) {
         <div class="value col-highlight positive">+${gainPct.toFixed(2)}%</div>
 
         <div class="value neutral">
-            ${riskReward !== null ? "1:" + riskReward.toFixed(2) : "鈥?}
+            ${riskReward !== null ? "1:" + riskReward.toFixed(2) : "—"}
         </div>
 
         <input type="text" inputmode="decimal" autocomplete="off"
@@ -1187,14 +1212,14 @@ function renderAccount(alias,acc,custom) {
                data-goal-alias="${escapeHtml(alias)}"
                value="${escapeHtml(limitValue)}"
                placeholder="%"
-               title="P茅rdida m谩xima permitida">
+               title="Pérdida máxima permitida">
 
         <div class="value rem-usd col-highlight ${remainingUSD !== null ? "positive" : "neutral"}">
-            ${remainingUSD !== null ? formatMoney(remainingUSD) : "鈥?}
+            ${remainingUSD !== null ? formatMoney(remainingUSD) : "—"}
         </div>
 
         <div class="value rem-pct col-highlight ${remainingPct !== null ? "positive" : "neutral"}">
-            ${remainingPct !== null ? remainingPct.toFixed(2) + "%" : "鈥?}
+            ${remainingPct !== null ? remainingPct.toFixed(2) + "%" : "—"}
         </div>
 
         <div class="progress-cell">
@@ -1216,7 +1241,7 @@ function updateManagerFilter() {
     const customData = getCustomizations();
     const managers = new Set();
     
-    // Extraer todos los gestores 煤nicos
+    // Extraer todos los gestores únicos
     for (const key in customData) {
         if (customData[key].manager) {
             managers.add(customData[key].manager);
@@ -1257,7 +1282,7 @@ function applyFilter() {
 
 
 // -------------------------------------
-// ACTUALIZACI脫N FIREBASE
+// ACTUALIZACIÓN FIREBASE
 // -------------------------------------
 
 async function fetchMT5Data() {
@@ -1325,7 +1350,7 @@ async function fetchMT5Data() {
 
         listEl.innerHTML = html;
 
-        // Restaurar el campo activo despu茅s de actualizar la tabla.
+        // Restaurar el campo activo después de actualizar la tabla.
         if (focusedAlias !== null) {
 
             const inputs = listEl.querySelectorAll(".objective-input");
@@ -1336,7 +1361,7 @@ async function fetchMT5Data() {
                     input.getAttribute("data-goal-alias") === focusedAlias &&
                     input.getAttribute("data-field") === focusedField
                 ) {
-                    // El valor renderizado procede de la cach茅 sincronizada.
+                    // El valor renderizado procede de la caché sincronizada.
                     input.focus();
 
                     if (selectionStart !== null && selectionEnd !== null) {
@@ -1492,7 +1517,7 @@ function saveCustomData() {
     const newManager = getElement("input-manager").value.trim();
 
     if (!newName) {
-        alert("El nombre no puede estar vac铆o.");
+        alert("El nombre no puede estar vacío.");
         return;
     }
 
@@ -1525,7 +1550,7 @@ function saveCustomData() {
         saveCustomizations(data);
     } catch(error) {
         console.error(error);
-        alert("No se pudieron guardar los cambios. Comprueba la sesi贸n y la conexi贸n.");
+        alert("No se pudieron guardar los cambios. Comprueba la sesión y la conexión.");
         return;
     }
 
@@ -1535,7 +1560,7 @@ function saveCustomData() {
 
 
 // -------------------------------------
-// MODAL DE CONFIGURACI脫N
+// MODAL DE CONFIGURACIÓN
 // -------------------------------------
 
 function openSettingsModal() {
@@ -1603,7 +1628,7 @@ getElement("input-avatar-file").addEventListener("change",event => {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-        alert("Selecciona una imagen v谩lida.");
+        alert("Selecciona una imagen válida.");
         event.target.value = "";
         return;
     }
@@ -1634,7 +1659,7 @@ getElement("editModal").addEventListener("click",event => {
 
 
 // -------------------------------------
-// EVENTOS DE CONFIGURACI脫N
+// EVENTOS DE CONFIGURACIÓN
 // -------------------------------------
 
 getElement("settingsBtn").addEventListener("click",openSettingsModal);
@@ -1657,7 +1682,7 @@ getElement("settingsModal").addEventListener("click",event => {
 getElement("pipBtn").addEventListener("click",async () => {
 
     if (!("documentPictureInPicture" in window)) {
-        alert("Tu navegador no soporta esta funci贸n. Usa Chrome o Edge.");
+        alert("Tu navegador no soporta esta función. Usa Chrome o Edge.");
         return;
     }
 
@@ -1723,8 +1748,8 @@ getElement("pipBtn").addEventListener("click",async () => {
 // INICIO
 // -------------------------------------
 
-applyTheme();
 initializeSync();
+applyTheme();
 setInterval(fetchMT5Data,REFRESH_INTERVAL);
 
 </script>
